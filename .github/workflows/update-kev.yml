@@ -1,0 +1,48 @@
+name: Update CISA KEV Feed
+
+on:
+  schedule:
+    # Runs daily at 13:15 UTC (08:15 EST / 09:15 EDT)
+    - cron: "15 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-kev-feed
+  cancel-in-progress: false
+
+jobs:
+  update-kev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check CISA KEV catalog and update data.json
+        env:
+          DATA_JSON_PATH: data.json
+          KEV_MIN_DATE: "2026-12-30"
+        run: python3 scripts/update_kev.py
+
+      - name: Validate data.json
+        run: python3 -m json.tool data.json > /dev/null
+
+      - name: Commit and push only if data.json changed
+        run: |
+          if git diff --quiet data.json; then
+            echo "No changes to data.json; skipping commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git commit -m "chore(kev): update data.json from CISA KEV feed [skip ci]"
+          git push
