@@ -962,9 +962,9 @@
       <div>
         <h1>Vulnerability &amp; OSINT Defense Tracker</h1>
         <div class="brand-sub">
-          <span><span class="pulse-dot"></span> OSINT Snapshot: Dec 30, 2026</span>
+          <span><span class="pulse-dot" id="sourceDot"></span> <span id="snapshotLabel">OSINT Snapshot: Dec 30, 2026</span></span>
           <span>&bull;</span>
-          <span>Offline-Ready Single File</span>
+          <span id="dataSourceBadge" title="Loaded from ./data.json on HTTP/HTTPS or built-in offline fallback on file://">Offline Fallback</span>
           <span>&bull;</span>
           <span>Human-Approved SOAR Guardrails</span>
         </div>
@@ -1540,6 +1540,89 @@
     }
   ];
 
+  // Active dataset (initialized from built-in offline fallback, upgraded via ./data.json on HTTP/HTTPS)
+  let activeThresholds = THRESHOLDS;
+  let activeItems = INITIAL_ITEMS;
+  let activeSnapshotDate = "2026-12-30";
+  let activeSnapshotLabel = "Dec 30, 2026";
+  let dataSourceMode = "fallback";
+
+  function safeUrl(raw) {
+    try {
+      const s = String(raw || "").trim();
+      if (!s) return "#";
+      const parsed = new URL(s);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+    } catch (e) {}
+    return "#";
+  }
+
+  function updateSourceIndicator() {
+    const labelEl = document.getElementById("snapshotLabel");
+    const badgeEl = document.getElementById("dataSourceBadge");
+    const dotEl = document.getElementById("sourceDot");
+    if (labelEl) labelEl.textContent = "OSINT Snapshot: " + activeSnapshotLabel;
+    if (badgeEl) {
+      badgeEl.textContent = dataSourceMode === "live" ? "Live data.json" : "Offline Fallback";
+    }
+    if (dotEl) {
+      dotEl.style.background = dataSourceMode === "live" ? "var(--ok)" : "var(--accent)";
+    }
+  }
+
+  async function loadExternalData() {
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
+      updateSourceIndicator();
+      return;
+    }
+    try {
+      const resp = await fetch("./data.json", { cache: "no-cache" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      if (!data || !Array.isArray(data.items) || data.items.length === 0) {
+        throw new Error("Invalid data.json schema");
+      }
+      activeItems = data.items.filter(it => it && typeof it === "object" && typeof it.id === "string").map(it => ({
+        id: String(it.id),
+        title: String(it.title || it.id),
+        vendor: String(it.vendor || "Unknown"),
+        type: String(it.type || "CVE"),
+        severity: String(it.severity || "High"),
+        cvss: String(it.cvss || "Pending"),
+        kev: Boolean(it.kev),
+        defaultStatus: String(it.defaultStatus || "Open"),
+        disclosed: String(it.disclosed || ""),
+        fixedIn: String(it.fixedIn || ""),
+        cwe: String(it.cwe || ""),
+        categories: Array.isArray(it.categories) ? it.categories.map(String) : [],
+        summary: String(it.summary || ""),
+        caveat: String(it.caveat || ""),
+        sources: Array.isArray(it.sources) ? it.sources.filter(s => s && s.url).map(s => ({ label: String(s.label || s.url), url: safeUrl(s.url) })).filter(s => s.url !== "#") : [],
+        iocs: Array.isArray(it.iocs) ? it.iocs.filter(x => x && x.value).map(x => ({ value: String(x.value), type: String(x.type || "Cloud"), provenance: String(x.provenance || "Hunting"), note: String(x.note || ""), sourceUrl: safeUrl(x.sourceUrl) })) : [],
+        steps: Array.isArray(it.steps) ? it.steps.filter(s => s && s.id && s.text).map(s => ({ id: String(s.id), text: String(s.text), guardrail: Boolean(s.guardrail) })) : []
+      }));
+      if (Array.isArray(data.thresholds) && data.thresholds.length > 0) {
+        activeThresholds = data.thresholds;
+      }
+      if (typeof data.snapshotDate === "string" && data.snapshotDate.trim()) {
+        activeSnapshotDate = data.snapshotDate.trim();
+      }
+      if (typeof data.snapshotLabel === "string" && data.snapshotLabel.trim()) {
+        activeSnapshotLabel = data.snapshotLabel.trim();
+      } else {
+        activeSnapshotLabel = activeSnapshotDate;
+      }
+      dataSourceMode = "live";
+      updateSourceIndicator();
+      renderThresholds();
+      updateKpis();
+      renderTracker();
+    } catch (e) {
+      dataSourceMode = "fallback";
+      updateSourceIndicator();
+    }
+  }
+
   // State Management
   let state = {
     theme: "dark",
@@ -1637,14 +1720,14 @@
   }
 
   function updateKpis() {
-    const total = INITIAL_ITEMS.length;
-    const kevCount = INITIAL_ITEMS.filter(i => i.kev).length;
-    const critCount = INITIAL_ITEMS.filter(i => i.severity === "Critical").length;
-    const highCount = INITIAL_ITEMS.filter(i => i.severity === "High").length;
+    const total = activeItems.length;
+    const kevCount = activeItems.filter(i => i.kev).length;
+    const critCount = activeItems.filter(i => i.severity === "Critical").length;
+    const highCount = activeItems.filter(i => i.severity === "High").length;
 
     let totalIocs = 0, confirmedIocs = 0;
     let totalSteps = 0, doneSteps = 0;
-    INITIAL_ITEMS.forEach(item => {
+    activeItems.forEach(item => {
       totalIocs += item.iocs.length;
       confirmedIocs += item.iocs.filter(x => x.provenance === "Confirmed").length;
       item.steps.forEach(st => {
@@ -1668,7 +1751,7 @@
 
   function getFilteredItems() {
     const q = state.filters.search.trim().toLowerCase();
-    return INITIAL_ITEMS.filter(item => {
+    return activeItems.filter(item => {
       if (state.filters.severity !== "All" && item.severity !== state.filters.severity) return false;
       if (state.filters.type !== "All" && item.type !== state.filters.type) return false;
       if (state.filters.status !== "All" && getStatus(item) !== state.filters.status) return false;
@@ -1695,7 +1778,7 @@
   function renderTracker() {
     const container = document.getElementById("trackerList");
     const items = getFilteredItems();
-    document.getElementById("resultsCount").textContent = "Showing " + items.length + " of " + INITIAL_ITEMS.length + " items";
+    document.getElementById("resultsCount").textContent = "Showing " + items.length + " of " + activeItems.length + " items";
 
     if (!items.length) {
       container.innerHTML = '<div class="empty-state">No tracked items match the current search and filter criteria. Try clearing a filter pill or search query.</div>';
@@ -1776,7 +1859,7 @@
                   <div class="panel-title">Primary Advisory Links</div>
                   <div class="link-list">
                     ${item.sources.map(s => `
-                      <a class="advisory-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">
+                      <a class="advisory-link" href="${escapeHtml(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                         <span>${escapeHtml(s.label)}</span>
                       </a>
@@ -1855,7 +1938,7 @@
 
   function renderThresholds() {
     const el = document.getElementById("thresholdsContainer");
-    el.innerHTML = THRESHOLDS.map(t => `
+    el.innerHTML = activeThresholds.map(t => `
       <div class="threshold-row">
         <div style="color:var(--text);font-weight:500;">${escapeHtml(t.label)}</div>
         <div class="threshold-bar"><div class="threshold-fill" style="width:${t.pct}%"></div></div>
@@ -1879,25 +1962,26 @@
   function exportJson() {
     const payload = {
       exported_at: new Date().toISOString(),
-      osint_snapshot: "2026-12-30",
+      osint_snapshot: activeSnapshotDate,
+      data_source: dataSourceMode,
       kev_2026_context: { cisa_kev_additions_mid_dec_2026: 366, source: "https://blogs.cisco.com/security/the-exploitation-gap-is-widening" },
-      starter_thresholds_5m: THRESHOLDS.map(t => ({ metric: t.label, threshold_per_5m: t.value })),
+      starter_thresholds_5m: activeThresholds.map(t => ({ metric: t.label, threshold_per_5m: t.value })),
       soc_sla_targets_minutes: { detect: 1, enrich: 3, validate: 5, initial_contain: 10, investigate: 30 },
-      items: INITIAL_ITEMS.map(item => ({
+      items: activeItems.map(item => ({
         ...item,
         current_status: getStatus(item),
         analyst_notes: state.notes[item.id] || "",
         steps: item.steps.map(s => ({ ...s, completed: !!state.checked[s.id] }))
       }))
     };
-    triggerDownload("vuln_osint_defense_tracker_2026-12-30.json", JSON.stringify(payload, null, 2), "application/json");
+    triggerDownload("vuln_osint_defense_tracker_" + activeSnapshotDate + ".json", JSON.stringify(payload, null, 2), "application/json");
     showToast("Exported tracker state as JSON");
   }
 
   function exportCsv() {
     const header = ["item_id", "item_title", "severity", "kev_listed", "indicator", "type", "provenance", "note", "source_url"];
     const rows = [header.join(",")];
-    INITIAL_ITEMS.forEach(item => {
+    activeItems.forEach(item => {
       item.iocs.forEach(ioc => {
         rows.push([
           item.id, item.title, item.severity, item.kev ? "true" : "false",
@@ -1905,7 +1989,7 @@
         ].map(csvEscape).join(","));
       });
     });
-    triggerDownload("vuln_osint_iocs_2026-12-30.csv", rows.join("\r\n"), "text/csv;charset=utf-8");
+    triggerDownload("vuln_osint_iocs_" + activeSnapshotDate + ".csv", rows.join("\r\n"), "text/csv;charset=utf-8");
     showToast("Exported " + (rows.length - 1) + " IOCs/indicators as CSV");
   }
 
@@ -1925,7 +2009,7 @@
   });
 
   document.getElementById("expandAllBtn").addEventListener("click", () => {
-    INITIAL_ITEMS.forEach(i => state.expanded[i.id] = true);
+    activeItems.forEach(i => state.expanded[i.id] = true);
     renderTracker();
   });
 
@@ -1959,7 +2043,7 @@
     if (copyAllBtn) {
       e.stopPropagation();
       const id = copyAllBtn.getAttribute("data-id");
-      const item = INITIAL_ITEMS.find(i => i.id === id);
+      const item = activeItems.find(i => i.id === id);
       if (item) copyText(item.iocs.map(x => x.value).join("\n"), item.iocs.length + " indicators");
       return;
     }
@@ -2036,9 +2120,11 @@
   // Init
   loadState();
   applyTheme();
+  updateSourceIndicator();
   renderThresholds();
   updateKpis();
   renderTracker();
+  loadExternalData();
 })();
 </script>
 </body>

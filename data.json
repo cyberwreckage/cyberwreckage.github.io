@@ -1,0 +1,1195 @@
+{
+  "schemaVersion": "1.0",
+  "snapshotDate": "2026-12-30",
+  "snapshotLabel": "Dec 30, 2026",
+  "sourceNotes": "Curated OSINT snapshot verified Dec 30, 2026 plus automated CISA KEV additions via GitHub Actions (scripts/update_kev.py). Confirmed advisory IOCs are distinguished from recommended hunting indicators and ARTEX library watchlist domains.",
+  "kevContext": {
+    "cisaKev2026MidDec": 366,
+    "cisaKevSource": "https://blogs.cisco.com/security/the-exploitation-gap-is-widening"
+  },
+  "slaTargetsMinutes": {
+    "detect": 1,
+    "enrich": 3,
+    "validate": 5,
+    "initialContain": 10,
+    "investigate": 30
+  },
+  "thresholds": [
+    {
+      "label": "IOC / Process / IAM / OAuth / K8s",
+      "value": 1,
+      "display": "1 / 5m",
+      "pct": 6
+    },
+    {
+      "label": "Authentication Failures",
+      "value": 10,
+      "display": "10 / 5m",
+      "pct": 16
+    },
+    {
+      "label": "DNS TXT / NULL Bursts",
+      "value": 50,
+      "display": "50 / 5m",
+      "pct": 32
+    },
+    {
+      "label": "S3 Reads",
+      "value": 100,
+      "display": "100 / 5m",
+      "pct": 48
+    },
+    {
+      "label": "HTTP Enumeration",
+      "value": 150,
+      "display": "150 / 5m",
+      "pct": 64
+    },
+    {
+      "label": "Cloud Storage Reads",
+      "value": 500,
+      "display": "500 / 5m",
+      "pct": 100
+    }
+  ],
+  "items": [
+    {
+      "id": "CVE-2026-143945",
+      "title": "Node.js 26 Critical JSON.parse() Memory Corruption",
+      "vendor": "OpenJS Foundation / Node.js",
+      "type": "CVE",
+      "severity": "Critical",
+      "cvss": "9.8 (CVSS 3.0)",
+      "kev": false,
+      "defaultStatus": "Open",
+      "disclosed": "Dec 17, 2026",
+      "fixedIn": "26.15.1 / 27.0.0-alpha.0.4.0",
+      "cwe": "CWE-416 (Use-After-Free)",
+      "categories": [
+        "Initial Access — Exploit Public-Facing App",
+        "Impact — Denial of Service",
+        "Execution — Shell / RCE"
+      ],
+      "summary": "Critical use-after-free in V8 14.6's JSON parser shipped with Node.js 26 (<= 26.15.0) and Node.js 27 alpha (<= 27.0.0-alpha.0.3.0). Deeply nested, malformed JSON triggers a SyntaxError while leaving process memory corrupted even when caught by try/catch or framework body parsers. Public PoC demonstrates single-request DoS; Node.js reproduced a conditional RCE exploit requiring attacker-controlled response size, exact build, and direct HTTP access without a reverse proxy. Node.js 22 and 24 are unaffected. No exploitation observed in the wild as of Dec 22, 2026.",
+      "caveat": "Reverse proxies (e.g., nginx) blocked the reported RCE exploit in Node.js testing, but they do NOT prevent DoS crashes. Upgrading is the only complete fix.",
+      "sources": [
+        {
+          "label": "Microsoft Security Blog — Defending against CVE-2026-143945 (Dec 22, 2026)",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/12/22/defending-against-critical-json-parse-vulnerability-node-js/"
+        },
+        {
+          "label": "OX Security — CVE-2026-143945 Technical Analysis (Dec 18, 2026)",
+          "url": "https://www.ox.security/blog/cve-2026-143945-node-js-json-parse-rce/"
+        },
+        {
+          "label": "Cyber Security News — Google Cloud & Node.js 26 Exposure (Dec 22, 2026)",
+          "url": "https://cybersecuritynews.com/critical-node-js-flaw-crash-google-cloud-apps/"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "Trojan:JS/CVE-2026-143945.DA!MTB",
+          "type": "Process",
+          "provenance": "Confirmed",
+          "note": "Microsoft Defender Antivirus PoC/exploit signature",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/defending-against-critical-json-parse-vulnerability-node-js/"
+        },
+        {
+          "value": "Trojan:JS/CVE-2026-143945.DD!MTB",
+          "type": "Process",
+          "provenance": "Confirmed",
+          "note": "Microsoft Defender Antivirus PoC/exploit signature",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/defending-against-critical-json-parse-vulnerability-node-js/"
+        },
+        {
+          "value": "HackTool:Linux/NodeRevShell.A",
+          "type": "Process",
+          "provenance": "Confirmed",
+          "note": "Defender AV (Linux) Node.js reverse shell detection",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/defending-against-critical-json-parse-vulnerability-node-js/"
+        },
+        {
+          "value": "HackTool:Linux/NodeRevShell.B",
+          "type": "Process",
+          "provenance": "Confirmed",
+          "note": "Defender AV (Linux) Node.js reverse shell detection",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/defending-against-critical-json-parse-vulnerability-node-js/"
+        },
+        {
+          "value": "HackTool:Linux/SuspNodeActivity.A",
+          "type": "Process",
+          "provenance": "Confirmed",
+          "note": "Defender AV (Linux) suspicious Node.js child activity",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/defending-against-critical-json-parse-vulnerability-node-js/"
+        },
+        {
+          "value": "HackTool:Linux/SuspNodeActivity.B",
+          "type": "Process",
+          "provenance": "Confirmed",
+          "note": "Defender AV (Linux) suspicious Node.js child activity",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/defending-against-critical-json-parse-vulnerability-node-js/"
+        },
+        {
+          "value": "node -> sh/bash with curl/wget pipe",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Post-exploitation hunting hypothesis (not confirmation of exploit)",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/defending-against-critical-json-parse-vulnerability-node-js/"
+        }
+      ],
+      "steps": [
+        {
+          "id": "n1",
+          "text": "Inventory all Node.js 26 (< 26.15.1) and 27 alpha (< 27.0.0-alpha.0.4.0) runtimes across endpoints, containers, CI/CD, and cloud workloads; prioritize internet-facing services accepting untrusted JSON.",
+          "guardrail": false
+        },
+        {
+          "id": "n2",
+          "text": "Upgrade Node.js 26 to 26.15.1+ (and 27 alpha to 27.0.0-alpha.0.4.0+), restart all running Node.js processes, rebuild/redeploy container base images, and pin versions in Dockerfiles/package.json.",
+          "guardrail": false
+        },
+        {
+          "id": "n3",
+          "text": "Temporarily restrict inbound access to trusted networks or place internet-facing apps behind a reverse proxy/WAF while upgrades roll out (extra layer only; does not stop DoS crashes).",
+          "guardrail": false
+        },
+        {
+          "id": "n4",
+          "text": "Enable Defender real-time/cloud protection and run MDE hunting queries for Node.js spawning sh/bash/curl/wget or unexpected crashes/restarts.",
+          "guardrail": false
+        },
+        {
+          "id": "n5",
+          "text": "Require human SOC approval before triggering SOAR host isolation, container/workload termination, or firewall blocking on flagged Node.js hosts.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138442",
+      "title": "ServiceNow AI Platform Unsafe Reflection Sandbox Escape",
+      "vendor": "ServiceNow",
+      "type": "CVE",
+      "severity": "Critical",
+      "cvss": "9.3 (CVSS 4.0)",
+      "kev": true,
+      "defaultStatus": "Open",
+      "disclosed": "Dec 17, 2026 (KEV Dec 22)",
+      "fixedIn": "Zurich P12+ / Australia P5a+ / Brazil P2+ / Yokohama P13 HF5a+",
+      "cwe": "CWE-470 (Unsafe Reflection)",
+      "categories": [
+        "Initial Access — Public-Facing App",
+        "Execution — Sandbox Escape / RCE"
+      ],
+      "summary": "Critical unauthenticated sandbox escape in the ServiceNow AI Platform allowing remote attackers to bypass script sandbox restrictions and execute arbitrary code on affected instances. CISA added CVE-2026-138442 to the KEV Catalog on December 22, 2026 under BOD 26-04 (remediation & forensics triage due December 25, 2026). ServiceNow deployed patches to hosted instances and customers in its November Patching Program; self-hosted and partner-hosted instances must upgrade immediately.",
+      "caveat": "Advisory conflict noted: ServiceNow's CVE record states limited exploitation was detected prior to remediation, while KB3241765 stated no evidence of malicious exploitation. CISA's KEV addition confirms active exploitation — treat as exploited.",
+      "sources": [
+        {
+          "label": "CISA Alert — Two KEVs Added (Dec 22, 2026)",
+          "url": "https://www.cisa.gov/news-events/alerts/2026/12/22/cisa-adds-two-known-exploited-vulnerabilities-catalog"
+        },
+        {
+          "label": "NVD — CVE-2026-138442 Detail",
+          "url": "https://nvd.nist.gov/vuln/detail/cve-2026-138442"
+        },
+        {
+          "label": "SecurityWeek — CISA Calls for Urgent Patching (Dec 23, 2026)",
+          "url": "https://www.securityweek.com/cisa-calls-for-urgent-patching-of-servicenow-flaw-exploited-as-zero-day/"
+        },
+        {
+          "label": "Loginsoft — ServiceNow Sandbox Escape Fix Guide (Dec 21, 2026)",
+          "url": "https://www.loginsoft.com/cybersecurity-news-advisories/cve-2026-138442-servicenow-sandbox-escape"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "sys_script_include / sys_script / sysauto_script edits",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Recommended hunt: unauthorized script/job changes pre-patch",
+          "sourceUrl": "https://www.loginsoft.com/cybersecurity-news-advisories/cve-2026-138442-servicenow-sandbox-escape"
+        },
+        {
+          "value": "sys_user_has_role unauthorized admin grants",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "Recommended hunt: unexpected privilege elevation",
+          "sourceUrl": "https://www.loginsoft.com/cybersecurity-news-advisories/cve-2026-138442-servicenow-sandbox-escape"
+        },
+        {
+          "value": "sys_audit records with no authenticated session",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Recommended hunt: unauthenticated modification artifacts",
+          "sourceUrl": "https://www.loginsoft.com/cybersecurity-news-advisories/cve-2026-138442-servicenow-sandbox-escape"
+        },
+        {
+          "value": "MID Server unexpected outbound egress",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Recommended hunt: lateral pivot from compromised instance",
+          "sourceUrl": "https://www.loginsoft.com/cybersecurity-news-advisories/cve-2026-138442-servicenow-sandbox-escape"
+        }
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "text": "Inventory all ServiceNow AI Platform instances (production, sub-production clones, self-hosted, partner-hosted) and check build tags (stats.do) against fixed Zurich/Australia/Brazil/Yokohama releases.",
+          "guardrail": false
+        },
+        {
+          "id": "s2",
+          "text": "Confirm hosted instances received ServiceNow updates and check for any direct vendor notification; immediately patch self-hosted and partner-hosted instances by Dec 25, 2026 (BOD 26-04).",
+          "guardrail": false
+        },
+        {
+          "id": "s3",
+          "text": "Restrict unpatched instances using IP Address Access Control / corporate VPN ranges (no vendor workaround exists).",
+          "guardrail": false
+        },
+        {
+          "id": "s4",
+          "text": "Perform pre-patch forensics triage back before Dec 17: review sys_script_include, sys_script, sysauto_script, sys_user_has_role, sys_audit, transaction logs, and MID Server egress.",
+          "guardrail": false
+        },
+        {
+          "id": "s5",
+          "text": "Require explicit human approval before rotating production integration secrets, revoking OAuth/MID Server credentials, or blocking ServiceNow egress via SOAR.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145459",
+      "title": "Apple iOS & iPadOS MobileBackup SQL Injection",
+      "vendor": "Apple",
+      "type": "CVE",
+      "severity": "High",
+      "cvss": "7.8 (CVSS 3.1, OpenCVE)",
+      "kev": true,
+      "defaultStatus": "Open",
+      "disclosed": "Dec 21, 2026 (KEV Dec 22)",
+      "fixedIn": "iOS 27.3.1 / iPadOS 27.3.1",
+      "cwe": "CWE-89 (SQL Injection)",
+      "categories": [
+        "Execution — Arbitrary Code Execution",
+        "Privilege — Local Backup Subsystem"
+      ],
+      "summary": "Processing a maliciously crafted SQLite database during backup may lead to arbitrary code execution on iPhone 11+ and supported iPad models prior to iOS/iPadOS 27.3.1. Apple fixed the issue by restricting folders where SQLite databases are processed during backup. Apple noted reports of potential exploitation in an extremely sophisticated attack against specific targeted individuals on versions before iOS 27.3. Added to CISA KEV on Dec 22, 2026 (BOD 26-04 due Dec 25, 2026).",
+      "caveat": "CVSS note: OpenCVE lists 7.8 (CVSS 3.1) in its header and references 7.0 in its prose summary; NVD had not yet assigned an official NIST score as of Dec 23, 2026.",
+      "sources": [
+        {
+          "label": "CISA Alert — Two KEVs Added (Dec 22, 2026)",
+          "url": "https://www.cisa.gov/news-events/alerts/2026/12/22/cisa-adds-two-known-exploited-vulnerabilities-catalog"
+        },
+        {
+          "label": "Apple Support — Security Content of iOS & iPadOS 27.3.1 (Dec 21, 2026)",
+          "url": "https://support.apple.com/en-us/150281"
+        },
+        {
+          "label": "NVD — CVE-2026-145459 Detail",
+          "url": "https://nvd.nist.gov/vuln/detail/cve-2026-145459"
+        },
+        {
+          "label": "OpenCVE — CVE-2026-145459 Record",
+          "url": "https://app.opencve.io/cve/CVE-2026-145459"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "MDM fleet running iOS/iPadOS < 27.3.1",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Exposure hunting check via MDM/Intune inventory",
+          "sourceUrl": "https://support.apple.com/en-us/150281"
+        },
+        {
+          "value": "Unexpected SQLite DB files in MobileBackup paths",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Targeted device forensics indicator during backup triage",
+          "sourceUrl": "https://nvd.nist.gov/vuln/detail/cve-2026-145459"
+        }
+      ],
+      "steps": [
+        {
+          "id": "a1",
+          "text": "Query MDM (Intune/Jamf/etc.) to identify all managed iPhones and iPads below iOS/iPadOS 27.3.1, prioritizing executive/high-risk users.",
+          "guardrail": false
+        },
+        {
+          "id": "a2",
+          "text": "Push and enforce OS update compliance to iOS 27.3.1 and iPadOS 27.3.1 by Dec 25, 2026 per CISA BOD 26-04.",
+          "guardrail": false
+        },
+        {
+          "id": "a3",
+          "text": "For high-risk/targeted individuals, consider enabling Apple Lockdown Mode and auditing recent local backup activity/connections.",
+          "guardrail": false
+        },
+        {
+          "id": "a4",
+          "text": "Require explicit human approval before triggering MDM device wipe, quarantine, or corporate access revocation on non-compliant devices.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149407",
+      "title": "Apache Syncope ConnId CMD Bundle RCE (ASF Breach)",
+      "vendor": "Apache Software Foundation / Syncope",
+      "type": "CVE",
+      "severity": "High",
+      "cvss": "7.2 (CVSS 3.1, CISA-ADP)",
+      "kev": false,
+      "defaultStatus": "Open",
+      "disclosed": "Breach ID Dec 8 · CVE Dec 21, 2026",
+      "fixedIn": "4.1.5 / 4.2.0 + remove ConnId CMD JAR",
+      "cwe": "CWE-653 (Improper Isolation)",
+      "categories": [
+        "Initial Access — Public Demo / Exposed Admin",
+        "Execution — Arbitrary OS Command Execution",
+        "Credential Access — Backups & Stored Secrets"
+      ],
+      "summary": "Improper isolation in the ConnId CMD connector bundle included by default in Apache Syncope 3.0.0-M0–3.0.16, 4.0.0-M0–4.0.9, and 4.1.0-M0–4.1.4. An administrator with connector create/update rights can test a configuration without saving it to run arbitrary OS commands as Syncope Core. On Dec 8, 2026, ASF identified an intrusion via a public Syncope demo that handed out admin credentials, exposing internal backups and stored credentials. Branches 3.0.x and 4.0.x have no fixed release and must move to 4.1.5 or 4.2.0.",
+      "caveat": "CVSS 7.2 assumes high privileges (PR:H), which the public demo granted to visitors. Upgrading alone does NOT finish remediation — verify the ConnId CMD connector JAR is absent from the bundles directory and restart Syncope Core. ASF reports no believed impact to project source code or releases; not listed in CISA KEV as of Dec 30, 2026.",
+      "sources": [
+        {
+          "label": "The Hacker News — ASF Breached via Public Syncope Demo (Dec 30, 2026)",
+          "url": "https://thehackernews.com/2026/12/apache-software-foundation-breached-via.html"
+        },
+        {
+          "label": "OpenCVE — CVE-2026-149407 Record (Dec 21, 2026)",
+          "url": "https://app.opencve.io/cve/CVE-2026-149407"
+        },
+        {
+          "label": "Mallory — CVE-2026-149407 Analysis & Mitigation (Dec 21, 2026)",
+          "url": "https://mallory.ai/vulnerabilities/CVE-2026-149407"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "ConnId CMD connector bundle JAR in bundles dir",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Check configured bundles directory on all versions even after upgrade",
+          "sourceUrl": "https://thehackernews.com/2026/12/apache-software-foundation-breached-via.html"
+        },
+        {
+          "value": "Syncope Core spawning OS shell/commands",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Recommended hunt: unexpected child processes from Syncope Core",
+          "sourceUrl": "https://app.opencve.io/cve/CVE-2026-149407"
+        },
+        {
+          "value": "Test-without-save connector API calls",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Recommended hunt: repeated connector test requests without saved config",
+          "sourceUrl": "https://app.opencve.io/cve/CVE-2026-149407"
+        },
+        {
+          "value": "Publicly exposed Syncope demo/test instances",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Exposure check: demo/staging portals with default or shared admin creds",
+          "sourceUrl": "https://thehackernews.com/2026/12/apache-software-foundation-breached-via.html"
+        }
+      ],
+      "steps": [
+        {
+          "id": "sy1",
+          "text": "Inventory all Apache Syncope instances (3.0.0-M0–3.0.16, 4.0.0-M0–4.0.9, 4.1.0-M0–4.1.4) and take any public demo or test instances with shared/default admin credentials offline immediately.",
+          "guardrail": false
+        },
+        {
+          "id": "sy2",
+          "text": "Upgrade to Apache Syncope 4.1.5 or 4.2.0 (released Dec 18, 2026; closes 24 flaws total — review the combined release advisories for additional follow-up steps).",
+          "guardrail": false
+        },
+        {
+          "id": "sy3",
+          "text": "On every version — including after upgrading — confirm the ConnId CMD connector bundle JAR is absent from the configured bundles directory, remove it if present, and restart all Syncope Core instances.",
+          "guardrail": false
+        },
+        {
+          "id": "sy4",
+          "text": "Restrict connector create/update entitlements to the smallest trusted admin set, reduce Syncope Core OS process privileges, and audit connector test-without-save and backup access logs.",
+          "guardrail": false
+        },
+        {
+          "id": "sy5",
+          "text": "Rotate credentials potentially stored in or accessible from Syncope backups, and require explicit human approval before SOAR host isolation, firewall blocking, or broad IAM/service-account revocation.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-157840",
+      "title": "ConfusedTCP — Linux Kernel ICMP Error Type Confusion",
+      "vendor": "Linux Kernel (Upstream / Distributions)",
+      "type": "CVE",
+      "severity": "High",
+      "cvss": "8.1 (Researcher) / NVD Pending",
+      "kev": false,
+      "defaultStatus": "Open",
+      "disclosed": "Dec 29, 2026 (oss-security)",
+      "fixedIn": "7.4 / 7.3.11 / 6.18.71 (6.12, 6.6, 6.1 pending)",
+      "cwe": "Type Confusion / OOB Read (rtable vs rt6_info)",
+      "categories": [
+        "Impact — Remote Kernel Panic / DoS",
+        "Execution — Memory Corruption (Lab KASLR Off)",
+        "Network — Dual-Stack IPv4/IPv6 ICMP Error"
+      ],
+      "summary": "Unauthenticated remote memory-corruption flaw (ConfusedTCP) in Linux kernel IPv4 ICMP error handling (tcp_v4_err(), udp_err(), ipv4_sk_update_pmtu()) affecting dual-stack IPv4/IPv6 servers since ~v3.6 (root defect ~2.6.12-rc2). Forged ICMPv4 errors quoting placeholder address 127.0.0.6 can resolve an IPv6 socket bound to ::, caching an rtable pointer later read as rt6_info (up to 32-byte slab OOB read). Demonstrated crashing a default Ubuntu 24.04 nginx server in 48 min; L2TP-over-UDP/IPv6 without a peer port requires no guessing.",
+      "caveat": "Uptycs lists High (no official NVD CVSS assigned yet); researcher Juan Agustin Niccolini lists 8.1. RCE was only shown in lab conditions with KASLR disabled and a precomputed hash collision. No confirmed in-the-wild exploitation or CISA KEV listing as of Dec 30, 2026. Branches 6.12, 6.6, and 6.1 lacked stable upstream fixes as of Dec 29.",
+      "sources": [
+        {
+          "label": "Uptycs Threat Bulletin — CVE-2026-157840 ConfusedTCP (Dec 30, 2026)",
+          "url": "https://www.uptycs.com/resources/threat-bulletins/20261230/cve-2026-157840-confusedtcp-linux-kernel-remote-memory-corruption-via-icmp-error-handling"
+        },
+        {
+          "label": "Researcher Write-Up & Mitigations — agus.red/ConfusedTCP (Dec 29, 2026)",
+          "url": "https://agus.red/ConfusedTCP"
+        },
+        {
+          "label": "ArabHardware — ConfusedTCP Coverage (Dec 29, 2026)",
+          "url": "https://arabhardware.net/en/news/confusedtcp-linux-kernel-flaw"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "ICMPv4 dst-unreach quoting 127.0.0.6 (!lo)",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Network hunt/mitigation signature for forged ICMP error payloads",
+          "sourceUrl": "https://agus.red/ConfusedTCP"
+        },
+        {
+          "value": "KASAN slab-out-of-bounds: ip6_xmit / tcp_v4_err",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Kernel log/crash dump indicator on dual-stack hosts",
+          "sourceUrl": "https://www.uptycs.com/resources/threat-bulletins/20261230/cve-2026-157840-confusedtcp-linux-kernel-remote-memory-corruption-via-icmp-error-handling"
+        },
+        {
+          "value": "udp_err / ipv4_sk_update_pmtu crash dumps",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Unexpected kernel panics in IPv4 ICMP error paths",
+          "sourceUrl": "https://www.uptycs.com/resources/threat-bulletins/20261230/cve-2026-157840-confusedtcp-linux-kernel-remote-memory-corruption-via-icmp-error-handling"
+        },
+        {
+          "value": "UDP/IPv6 L2TP tunnels bound to :: (no peer port)",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Highest-risk exposure: reachable by port alone with no guessing",
+          "sourceUrl": "https://www.uptycs.com/resources/threat-bulletins/20261230/cve-2026-157840-confusedtcp-linux-kernel-remote-memory-corruption-via-icmp-error-handling"
+        }
+      ],
+      "steps": [
+        {
+          "id": "ct1",
+          "text": "Inventory dual-stack (IPv4 + IPv6) Linux hosts with uname -r, prioritizing internet-facing TCP servers and any L2TP-over-UDP/IPv6 tunnels bound to :: without a peer port.",
+          "guardrail": false
+        },
+        {
+          "id": "ct2",
+          "text": "Upgrade Linux kernels to 7.4+, 7.3.11+, or 6.18.71+ (commits 10d1066aa67c, 3def4b95fc3d, 6c23601a4d48) and reboot. Track distro backports for 6.12, 6.6, and 6.1 branches lacking stable fixes as of Dec 29, 2026.",
+          "guardrail": false
+        },
+        {
+          "id": "ct3",
+          "text": "Temporary mitigation (blocks the two default-config vectors): sudo iptables -I INPUT ! -i lo -p icmp --icmp-type destination-unreachable -m u32 --u32 \"0>>22&0x3C@20=0x7f000006\" -j DROP (per reachable network namespace; does not survive reboot or protect peerless L2TP-over-UDP/IPv6).",
+          "guardrail": false
+        },
+        {
+          "id": "ct4",
+          "text": "For peerless L2TP-over-UDP/IPv6 (or all three vectors), evaluate sudo sysctl -w net.ipv4.ip_no_pmtu_disc=2 (turns off IPv4 PMTU discovery; may affect performance/hangs), enforce BCP38/uRPF ingress filtering, and firewall L2TP UDP/IPv6 from untrusted sources.",
+          "guardrail": false
+        },
+        {
+          "id": "ct5",
+          "text": "Check kernel logs and crash dumps for KASAN reports referencing ip6_xmit, tcp_v4_err, udp_err, or ipv4_sk_update_pmtu, and require explicit human approval before SOAR host isolation, fleet-wide firewall changes, or workload termination.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "PQC-2026-USG",
+      "title": "PQC Algorithm-Inventory & ECC/DSA/DH Migration (USG Joint Statement)",
+      "vendor": "CISA / NSA / NIST / ODNI / ONCD",
+      "type": "Advisory",
+      "severity": "High",
+      "cvss": "Strategic Advisory (No CVE)",
+      "kev": false,
+      "defaultStatus": "Monitoring",
+      "disclosed": "Dec 2 & Dec 30, 2026",
+      "fixedIn": "NIST PQC / CNSA 2.0 (Chrome P-256 CA: Mar 15, 2027)",
+      "cwe": "Classical Crypto Risk (DSA, DH 22–24, Pairing, ECC)",
+      "categories": [
+        "Cryptographic Risk — Frontier AI Math Findings",
+        "Trust Infrastructure — TLS / CA / SSH / Code Signing",
+        "Compliance — Accelerated PQC / CNSA 2.0 Migration"
+      ],
+      "summary": "Follow-up joint statement by five U.S. agencies (CISA, NSA, NIST, ODNI, ONCD) warning that mathematical discoveries by frontier AI labs pose risks to traditional public-key cryptography. DSA, deprecated Diffie-Hellman groups (IKE groups 22, 23, 24), and elliptic-curve pairing-based cryptography are flagged as most vulnerable for immediate mitigation. Organizations are urged to accelerate transition off prime-field elliptic curves other than P-384/P-521 (such as ECDH P-256, ECDSA P-256, and Ed25519) toward NIST PQC standards / CNSA 2.0. Starting March 15, 2027, Google Chrome will block TLS chains containing any ECDSA P-256 CA key (Chrome Root Store).",
+      "caveat": "No known exploitation in the wild and RSA was not cited in the USG statement (absence does not certify RSA unaffected). Google reports P-256 CAs accounted for ~25% of unexpired Chrome-trusted TLS certs as of Dec 2, with >99% expiring before Mar 15, 2027; locally trusted private PKIs are excluded from the Chrome block.",
+      "sources": [
+        {
+          "label": "CISA — USG Follow-Up Joint Statement on PQC (Dec 30, 2026)",
+          "url": "https://www.cisa.gov/news-events/news/usg-follow-joint-statement-post-quantum-cryptography"
+        },
+        {
+          "label": "BleepingComputer — NSA Confirms Weaknesses in ECC, DSA, DH (Dec 30, 2026)",
+          "url": "https://www.bleepingcomputer.com/news/security/nsa-confirms-weaknesses-in-ecc-dsa-and-diffie-hellman-cryptography/"
+        },
+        {
+          "label": "Cloud Security Alliance — Chrome P-256 CA Distrust Analysis (Dec 5, 2026)",
+          "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-chrome-p256-ca-distrust-pki-dependency-202/"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "DSA keys in SSH / TLS / code signing",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "Most vulnerable per USG statement — mitigate immediately",
+          "sourceUrl": "https://www.cisa.gov/news-events/news/usg-follow-joint-statement-post-quantum-cryptography"
+        },
+        {
+          "value": "IKE/VPN Diffie-Hellman groups 22, 23, 24",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Deprecated DH groups flagged as most vulnerable — replace immediately",
+          "sourceUrl": "https://www.cisa.gov/news-events/news/usg-follow-joint-statement-post-quantum-cryptography"
+        },
+        {
+          "value": "Elliptic Curve pairing-based crypto implementations",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Flagged as most vulnerable per USG statement",
+          "sourceUrl": "https://www.cisa.gov/news-events/news/usg-follow-joint-statement-post-quantum-cryptography"
+        },
+        {
+          "value": "ECDSA P-256 CA chains (Chrome Root Store)",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Blocked by Chrome starting Mar 15, 2027 (private PKIs excluded)",
+          "sourceUrl": "https://www.bleepingcomputer.com/news/security/nsa-confirms-weaknesses-in-ecc-dsa-and-diffie-hellman-cryptography/"
+        },
+        {
+          "value": "ECDH P-256 & Ed25519 keys / signatures",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "Prioritize accelerated migration to NIST PQC / P-384 / P-521",
+          "sourceUrl": "https://www.cisa.gov/news-events/news/usg-follow-joint-statement-post-quantum-cryptography"
+        }
+      ],
+      "steps": [
+        {
+          "id": "pq1",
+          "text": "Build a cryptographic algorithm inventory across TLS/CA certificate chains, SSH host/user keys, software/code signing, and IKE/VPN DH groups — prioritize high-value, internet-facing, and long-term confidential assets.",
+          "guardrail": false
+        },
+        {
+          "id": "pq2",
+          "text": "Immediately retire or wrap DSA, deprecated Diffie-Hellman groups (IKE groups 22, 23, 24), and pairing-based cryptography; add compensating controls/layers where direct replacement is delayed.",
+          "guardrail": false
+        },
+        {
+          "id": "pq3",
+          "text": "Audit public TLS certificate chains ahead of March 15, 2027 to replace any issuing/root CA using ECDSA P-256 before Chrome blocks them (verify renewal pipelines).",
+          "guardrail": false
+        },
+        {
+          "id": "pq4",
+          "text": "Plan accelerated migration off ECDH P-256, ECDSA P-256, and Ed25519 toward NIST PQC standards / CNSA 2.0 (or interim approved NIST algorithms such as P-384 / P-521 / RSA-3072+ per vendor support).",
+          "guardrail": false
+        },
+        {
+          "id": "pq5",
+          "text": "Require explicit human approval before rotating production CA/root certificates, revoking active SSH/code-signing keys, or modifying live VPN/IKE tunnel policies.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146388",
+      "title": "Linux Kernel TUN Driver Use-After-Free (Kubernetes Node Risk)",
+      "vendor": "Linux Kernel (Upstream / Distributions)",
+      "type": "CVE",
+      "severity": "High",
+      "cvss": "8.1 (Red Hat 3.1) / 7.1 (Tenable 3.0)",
+      "kev": false,
+      "defaultStatus": "Open",
+      "disclosed": "Dec 22, 2026 (548-CVE batch)",
+      "fixedIn": "7.4 / 7.3.10 / 6.18.69 / 6.12.123 / 6.6.166 / 6.1.196",
+      "cwe": "CWE-416 / CWE-825 (Use-After-Free / Expired Pointer)",
+      "categories": [
+        "Privilege Escalation — KASLR Bypass Primitive",
+        "Container Escape — Shared Kernel / Namespaces",
+        "Information Disclosure — 8-Byte Arbitrary Read"
+      ],
+      "summary": "14-year-old use-after-free in the Linux kernel TUN driver (since v3.6, Sep 2012) where closing the TUN device file failed to clear sk->sk_socket->file. An unprivileged local user inside user and network namespaces can queue bridged TAP frames to nfnetlink_queue (NFQA_CFG_F_UID_GID), close the fd, and requeue with NF_REPEAT to read 8 bytes of arbitrary kernel memory — threatening KASLR and shared-kernel Kubernetes worker nodes.",
+      "caveat": "Kaspersky noted Debian 12/13 lagged at initial Dec 22 advisory time; live Debian Security Tracker now lists Debian 12 bookworm fixed in 6.1.196-1 (DLA-5019-1) and Debian 13 trixie fixed in 6.12.123-1 (DSA-6739-1). Ubuntu 22.04–26.10 and RHEL packages still require vendor advisory checks; upstream is also preparing follow-up locking patches for LTS branches. No known wild exploitation reported.",
+      "sources": [
+        {
+          "label": "Kaspersky Blog — CVE-2026-146388 & Kubernetes Clusters (Dec 30, 2026)",
+          "url": "https://www.kaspersky.com/blog/cve-2026-146388-and-kubernetes-clusters/58978/"
+        },
+        {
+          "label": "Debian Security Tracker — CVE-2026-146388 (DLA-5019-1 / DSA-6739-1)",
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-146388"
+        },
+        {
+          "label": "Red Hat Security — CVE-2026-146388 Mitigation",
+          "url": "https://access.redhat.com/security/cve/cve-2026-146388"
+        },
+        {
+          "label": "OX.Radar — CVE-2026-146388 Package Matrix",
+          "url": "https://www.ox.security/ox-radar/cve/CVE-2026-146388/"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "KASAN slab-use-after-free in __nfqnl_enqueue_packet",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Kernel log/crash signature for TUN driver UAF trigger",
+          "sourceUrl": "https://www.ox.security/ox-radar/cve/CVE-2026-146388/"
+        },
+        {
+          "value": "Anomalous /dev/net/tun open/close from containers",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Recommended Kubernetes node hunt for unprivileged pods",
+          "sourceUrl": "https://www.kaspersky.com/blog/cve-2026-146388-and-kubernetes-clusters/58978/"
+        },
+        {
+          "value": "Unprivileged user + net namespace creation (IFF_TAP)",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Prerequisite behavior for local namespace exploitation path",
+          "sourceUrl": "https://access.redhat.com/security/cve/cve-2026-146388"
+        },
+        {
+          "value": "nfnetlink_queue NFQA_CFG_F_UID_GID + NF_REPEAT loops",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Packet-requeueing pattern described in upstream advisory",
+          "sourceUrl": "https://www.ox.security/ox-radar/cve/CVE-2026-146388/"
+        }
+      ],
+      "steps": [
+        {
+          "id": "tn1",
+          "text": "Inventory Linux kernel versions (uname -r) across all Kubernetes worker nodes, multi-tenant hosts, and VPN/container servers to spot unpatched kernels back to v3.6.",
+          "guardrail": false
+        },
+        {
+          "id": "tn2",
+          "text": "Upgrade to fixed upstream/distro kernels: 7.4, 7.3.10, 6.18.69, 6.12.123, 6.6.166, or 6.1.196 (and reboot). Confirm Debian 12 (6.1.196-1) / Debian 13 (6.12.123-1) security updates and track Ubuntu/RHEL backports + LTS locking follow-ups.",
+          "guardrail": false
+        },
+        {
+          "id": "tn3",
+          "text": "Where unprivileged user namespaces aren't needed, restrict them with sysctl -w user.max_user_namespaces=0 (persist in /etc/sysctl.d/99-disable-userns.conf) — test first since it can impact container runtimes and sandboxes.",
+          "guardrail": false
+        },
+        {
+          "id": "tn4",
+          "text": "Audit Kubernetes nodes against CIS Benchmarks, enforce minimal pod capabilities, and monitor anomalous /dev/net/tun access, bridged IFF_TAP devices, and KASAN __nfqnl_enqueue_packet logs (also review batch peers CVE-2026-146391 & CVE-2026-157425).",
+          "guardrail": false
+        },
+        {
+          "id": "tn5",
+          "text": "Require explicit human approval before SOAR node cordon/drain, host isolation, kernel sysctl pushes across production fleets, or workload termination.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "STORM-3429",
+      "title": "Storm-3429 / Ivanti ITSM Credential Abuse Campaign",
+      "vendor": "Ivanti ITSM / Microsoft Entra ID",
+      "type": "Campaign",
+      "severity": "Critical",
+      "cvss": "Active Campaign",
+      "kev": false,
+      "defaultStatus": "Mitigating",
+      "disclosed": "Dec 18–22, 2026 UTC",
+      "fixedIn": "Rotate all ITSM-stored credentials & disable SP sign-in",
+      "cwe": "Credential Abuse / Trusted Relationship (T1199)",
+      "categories": [
+        "Initial Access — Trusted Relationship",
+        "Discovery — Microsoft Graph & Tenant Recon",
+        "Persistence & Collection — App Creds & Mail"
+      ],
+      "summary": "AI-assisted campaign tracked as Storm-3429 using agentic offensive frameworks (AOFs, corroborated by Ivanti as including ARTEX) against customer-registered Microsoft Entra ID service principals linked to Ivanti ITSM. Earliest Microsoft telemetry began Dec 18, 2026 (08:13 UTC), with a major 7.5-hour wave starting Dec 19 (22:16 UTC) across 23 Hong Kong cloud-hosted IPs. Ivanti confirmed a database storing customer-shared credentials was accessed, suspended its ITSM cloud environments, and warned all commercial ITSM customers to rotate stored secrets.",
+      "caveat": "Commercial cloud IPs rotate rapidly; Microsoft and Ivanti advise not relying on IP blocks alone. Access tokens issued before disabling a service principal remain valid for 60–90 minutes by default.",
+      "sources": [
+        {
+          "label": "Microsoft Security Blog — Storm-3429 Uses AOFs & Ivanti Creds (Dec 22, 2026)",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "label": "The Hacker News — Storm-3429 & Ivanti IP Update (Dec 22, 2026)",
+          "url": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "43.162.217.241",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool (Dec 19-20 wave)",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "43.162.133.89",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "119.28.10.96",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "101.32.76.2",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "43.132.115.221",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "43.132.131.52",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "43.162.132.81",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "101.32.72.225",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "43.132.193.105",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "43.154.207.124",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "101.32.207.229",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "43.135.19.148",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "43.129.162.44",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "43.132.192.10",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "101.32.202.214",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "43.132.198.185",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "43.135.41.35",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "43.135.15.21",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "43.135.87.132",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "43.159.193.195",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "129.226.120.225",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "150.109.104.46",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "124.156.107.54",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "MSFT Storm-3429 HK pool",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "20.190.144.170",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "Ivanti Dec 22 update (South Korea / Singapore list)",
+          "sourceUrl": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html"
+        },
+        {
+          "value": "43.135.107.74",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "Ivanti Dec 22 update (South Korea / Singapore list)",
+          "sourceUrl": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html"
+        },
+        {
+          "value": "43.135.107.146",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "Ivanti Dec 22 update (South Korea / Singapore list)",
+          "sourceUrl": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html"
+        },
+        {
+          "value": "40.126.35.153",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "Ivanti Dec 22 update (South Korea / Singapore list)",
+          "sourceUrl": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html"
+        },
+        {
+          "value": "python-requests/2.31.0 | Python-urllib/3.12 | curl/7.88.1",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Common scripted UAs seen (not exclusive to actor)",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "AADSTS7000215 / AADSTS7000222 multi-app SP failures",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "Failed service principal sign-ins >= 3 apps from 1 IP",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "App-added client secrets expiring Dec 2028 / certs Jan 2027",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "Persistence pattern observed in Entra audit logs",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        },
+        {
+          "value": "Graph $search password/secret/vpn/sql/api key",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Automated mailbox credential harvesting query",
+          "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
+        }
+      ],
+      "steps": [
+        {
+          "id": "st1",
+          "text": "Export Entra sign-in, audit, Purview MailItemsAccessed, and Microsoft Graph activity logs from Dec 17, 2026 onward (Free retention is 7 days; P1/P2 is 30 days).",
+          "guardrail": false
+        },
+        {
+          "id": "st2",
+          "text": "Audit all tenant-registered Ivanti/ITSM service principals for sign-ins from the 27 confirmed IPs, scripted user agents, multi-app AADSTS failures, and unauthorized credentials added by applications.",
+          "guardrail": false
+        },
+        {
+          "id": "st3",
+          "text": "Check Azure Resource Manager and Key Vault logs for storage listKeys, AKS listClusterAdminCredential, SecretList/KeyList/CertificateList, and VM runCommand requests.",
+          "guardrail": false
+        },
+        {
+          "id": "st4",
+          "text": "Prioritize rotating Email/Collaboration and IAM credentials first, followed by all other secrets stored in Ivanti ITSM, plus any passwords found in accessed mailboxes.",
+          "guardrail": true
+        },
+        {
+          "id": "st5",
+          "text": "Require human approval before disabling affected service principals (do NOT delete enterprise app first), revoking OAuth grants, or blocking IPs via firewall/SOAR.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "AOF-2026",
+      "title": "Agentic Offensive Frameworks (ARTEX, CyberStrikeAI, PentAGI)",
+      "vendor": "Multi-Vendor / Open-Source AOF Ecosystem",
+      "type": "Agentic Framework",
+      "severity": "Critical",
+      "cvss": "Strategic Threat",
+      "kev": false,
+      "defaultStatus": "Monitoring",
+      "disclosed": "Oct–Dec 2026",
+      "fixedIn": "Behavioral Controls + Rapid Patching (24h virtual / 72h full)",
+      "cwe": "AI-Accelerated Autonomous Exploitation",
+      "categories": [
+        "Execution — Autonomous Tool Chaining",
+        "Discovery — Rapid Parallel Recon",
+        "Credential Access & Lateral Movement"
+      ],
+      "summary": "Unit 42 tracks 38 unique Agentic Offensive Frameworks (AOFs), observing a 113% jump in internet-detectable AOF platforms (~4,000/day in Oct 1–16 to ~8,300/day in Dec 1–16, 2026), led by ARTEX (and forks), CyberStrikeAI, and PentAGI. Microsoft identified 12,551 publicly accessible hosts potentially linked to ARTEX across 71 countries (Oct 1–Dec 21, 2026) and launched new Microsoft Perception preview playbooks (Hunt for a threat, Run web pen test, Protect web app, Remediate incident).",
+      "caveat": "Infrastructure counts reflect publicly accessible potentially related hosting infrastructure, not victim counts or actor origins. Focus on durable behavioral tempo over static framework signatures.",
+      "sources": [
+        {
+          "label": "Palo Alto Unit 42 — Defense Against AOFs (Dec 21, 2026)",
+          "url": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/"
+        },
+        {
+          "label": "Microsoft Security Blog — New Agentic Defenses Against ARTEX (Dec 21, 2026)",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/12/21/meeting-the-pace-of-ai-powered-attacks-new-agentic-defenses-against-artex/"
+        },
+        {
+          "label": "Cisco Security Blog — The Exploitation Gap Is Widening (Dec 22, 2026)",
+          "url": "https://blogs.cisco.com/security/the-exploitation-gap-is-widening"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "Rapid multi-User-Agent switching within 1 min",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Unit 42 behavioral automation signal",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/"
+        },
+        {
+          "value": "40-100+ unique Base64/single-use scripts per session",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Unit 42 tailored payload generation signal",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/"
+        },
+        {
+          "value": "Sequential naming artifacts (probe1, probe2)",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Unit 42 automated file/account/API enumeration signal",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/"
+        },
+        {
+          "value": "Bracketed LLM reasoning headers in scripts/CLI",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Unit 42 conversational output-parsing signature",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/"
+        },
+        {
+          "value": "AD CS Event IDs 4887 / 4899 / 5145 & Kerberoast 4769",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "Unit 42 rapid AD escalation hunting indicators",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/"
+        }
+      ],
+      "steps": [
+        {
+          "id": "f1",
+          "text": "Enforce a 24-hour virtual patch / isolation SLA and 72-hour full patch SLA for internet-facing flaws; sanitize legacy/unowned external portals.",
+          "guardrail": false
+        },
+        {
+          "id": "f2",
+          "text": "Hunt on behavioral tempo: high-velocity request bursts, compressed stage transitions, rapid UA switching, and 40–100+ unique single-use scripts per session.",
+          "guardrail": false
+        },
+        {
+          "id": "f3",
+          "text": "Retain >= 90 days of identity/directory logs to connect frantic bursts separated by multi-day pauses; plant honeytokens and decoy admin endpoints.",
+          "guardrail": false
+        },
+        {
+          "id": "f4",
+          "text": "Harden AD/Cloud: set ms-DS-MachineAccountQuota to 0, disable anonymous LDAP binds, remediate AD CS ESC1/2/8 templates, enforce PowerShell AllSigned/ConstrainedLanguage.",
+          "guardrail": false
+        },
+        {
+          "id": "f5",
+          "text": "Pre-approve reversible containment playbooks while keeping explicit human sign-off before destructive host wipes, permanent account deletion, or broad firewall blocks.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "ARTEX-LIB-01",
+      "title": "User's ARTEX Library IOCs & 5m Detection Baselines",
+      "vendor": "Internal — Logz.io Detection Library v1.0",
+      "type": "IOC Watch",
+      "severity": "High",
+      "cvss": "Watchlist Baseline",
+      "kev": false,
+      "defaultStatus": "Monitoring",
+      "disclosed": "Dec 22, 2026",
+      "fixedIn": "Egress Allowlist + Dry-Run SIEM Tuning",
+      "cwe": "Unapproved LLM API & Webhook Egress",
+      "categories": [
+        "Command & Control — External LLM API Egress",
+        "Exfiltration — Webhook & Tunnel Services",
+        "Guardrails — Human-in-the-Loop SOAR"
+      ],
+      "summary": "Curated egress watchlist from the user's ARTEX Logz.io Detection Library v1.0 (artex_iocs.csv) covering external LLM provider endpoints, relay/utility domains, and webhook capture services commonly used in agentic offensive tooling or unauthorized data exfiltration. Paired with 5-minute starter thresholds and dry-run-first safety defaults.",
+      "caveat": "Most domains below are legitimate commercial LLM/utility APIs. Treat hits as egress policy anomalies and baseline against approved developer/AI workloads before alerting or blocking.",
+      "sources": [
+        {
+          "label": "Unit 42 — Server Egress Lockdown Guidance (Dec 21, 2026)",
+          "url": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/"
+        },
+        {
+          "label": "Microsoft Security Blog — ARTEX Defense Workflow (Dec 21, 2026)",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/12/21/meeting-the-pace-of-ai-powered-attacks-new-agentic-defenses-against-artex/"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "api.anthropic.com",
+          "type": "Domain",
+          "provenance": "Library Watch",
+          "note": "ARTEX library egress watch (legitimate LLM API; baseline approved apps)",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/"
+        },
+        {
+          "value": "api.deepseek.com",
+          "type": "Domain",
+          "provenance": "Library Watch",
+          "note": "ARTEX library egress watch (legitimate LLM API; alert from servers)",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/"
+        },
+        {
+          "value": "open.bigmodel.cn",
+          "type": "Domain",
+          "provenance": "Library Watch",
+          "note": "ARTEX library egress watch (external LLM endpoint)",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/"
+        },
+        {
+          "value": "api.x.ai",
+          "type": "Domain",
+          "provenance": "Library Watch",
+          "note": "ARTEX library egress watch (legitimate LLM API; baseline approved apps)",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/"
+        },
+        {
+          "value": "xcai.pro",
+          "type": "Domain",
+          "provenance": "Library Watch",
+          "note": "ARTEX library egress watch (unapproved relay/AI proxy check)",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/"
+        },
+        {
+          "value": "webhook.site",
+          "type": "Domain",
+          "provenance": "Library Watch",
+          "note": "ARTEX library egress watch (public webhook capture / exfil channel)",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/"
+        },
+        {
+          "value": "api.db-ip.com",
+          "type": "Domain",
+          "provenance": "Library Watch",
+          "note": "ARTEX library egress watch (IP geolocation recon utility)",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/"
+        }
+      ],
+      "steps": [
+        {
+          "id": "l1",
+          "text": "Deploy Cloud SIEM detection rules in dry-run mode (enabled: false) first using the 5-minute starter thresholds (IOC/IAM/OAuth/K8s: 1, Auth fail: 10, DNS TXT/NULL: 50, S3 reads: 100, HTTP enum: 150, Cloud reads: 500).",
+          "guardrail": false
+        },
+        {
+          "id": "l2",
+          "text": "Baseline legitimate corporate AI/LLM egress against the 7 watchlist domains to suppress expected developer traffic before enabling high-priority alerts.",
+          "guardrail": false
+        },
+        {
+          "id": "l3",
+          "text": "Alert on server/DMZ/container egress to webhook.site or unapproved LLM APIs using DNS Security and NGFW URL filtering.",
+          "guardrail": false
+        },
+        {
+          "id": "l4",
+          "text": "Validate SOC SLA targets (1m Detect, 3m Enrich, 5m Validate, 10m Init Contain, 30m Investigate) with tabletop replay.",
+          "guardrail": false
+        },
+        {
+          "id": "l5",
+          "text": "Keep explicit human approval gates enabled in SOAR before host isolation, firewall blocking, IAM disablement/key revocation, OAuth removal, or workload termination.",
+          "guardrail": true
+        }
+      ]
+    }
+  ]
+}
