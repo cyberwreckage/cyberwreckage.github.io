@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "snapshotDate": "2026-12-30",
   "snapshotLabel": "Dec 30, 2026",
-  "sourceNotes": "Curated OSINT snapshot verified Dec 30, 2026 plus automated CISA KEV additions via GitHub Actions (scripts/update_kev.py). Confirmed advisory IOCs are distinguished from recommended hunting indicators and ARTEX library watchlist domains.",
+  "sourceNotes": "Curated OSINT snapshot verified Dec 30, 2026 (including StopARTEX intelligence updated Dec 31, 2026 UTC) plus automated CISA KEV additions via GitHub Actions (scripts/update_kev.py). Confirmed advisory IOCs / StopARTEX Strong indicators are separated from Supporting/hunting indicators and ARTEX library watchlists.",
   "kevContext": {
     "cisaKev2026MidDec": 366,
     "cisaKevSource": "https://blogs.cisco.com/security/the-exploitation-gap-is-widening"
@@ -53,6 +53,181 @@
     }
   ],
   "items": [
+    {
+      "id": "CVE-2026-142748",
+      "title": "Microsoft IIS / ASP.NET .NET Framework RCE (NemesIIS)",
+      "vendor": "Microsoft (.NET Framework / IIS)",
+      "type": "CVE",
+      "severity": "Critical",
+      "cvss": "9.8 (CVSS 3.1)",
+      "kev": true,
+      "defaultStatus": "Open",
+      "disclosed": "Dec 8, 2026 (KEV Dec 9)",
+      "fixedIn": "Dec 8, 2026 .NET Update + Reboot (No fix: Server 2012/R2)",
+      "cwe": "Code Injection (ASP.NET Runtime Compilation)",
+      "categories": [
+        "Initial Access — Unauthenticated Single-Request RCE",
+        "Execution — ARTEX & Sorry Ransomware Vector",
+        "Persistence — MachineKey Theft & Web Shells"
+      ],
+      "summary": "Critical unauthenticated single-request remote code execution flaw (NemesIIS) in classic ASP.NET runtime compilation on Microsoft .NET Framework 3.5 and 4.6.2–4.8.1 affecting default IIS installs, Exchange/OWA, SharePoint, RD Web Access, and WSUS. Actively exploited by ARTEX operators and Sorry ransomware; added to CISA KEV Dec 9, 2026 (federal due Dec 12). Microsoft released the separate Dec 8 .NET Framework update (Hyper-V systems received it Dec 23). Windows Server 2012 and 2012 R2 have NO fix — isolate or decommission. .NET Core / .NET 5+ are unaffected.",
+      "caveat": "Install BOTH the Dec 8 .NET Framework update (CVE-2026-142748) AND the Dec 10 out-of-band Windows update (CVE-2026-105519), then perform a full server restart — IIS reset alone does not protect the host. Patching does not remove existing intruders or invalidate stolen ASP.NET machine keys.",
+      "sources": [
+        {
+          "label": "CISA Alert — ASP.NET & .NET Framework Critical Flaws (Dec 10/11, 2026)",
+          "url": "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerabilities-impacting-aspnet-and-net-framework-require-immediate-patching"
+        },
+        {
+          "label": "CERT-EU Security Advisory 2026-024 — IIS, .NET & HTTP.sys",
+          "url": "https://cert.europa.eu/publications/security-advisories/2026-024/"
+        },
+        {
+          "label": "Unit 42 — NemesIIS Active Exploitation & Sorry Ransomware",
+          "url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/"
+        },
+        {
+          "label": "Tenable — NemesIIS (CVE-2026-142748) FAQ",
+          "url": "https://www.tenable.com/blog/cve-2026-142748-nemesiis-faq-remote-code-execution-in-microsoft-iis-asp-net-framework"
+        },
+        {
+          "label": "StopARTEX — ARTEX-Linked IIS/ASP.NET Guidance",
+          "url": "https://stopartex.com/what-to-do"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "w3wp.exe spawning cmd.exe / powershell.exe / whoami / certutil",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Primary post-exploitation behavior observed in NemesIIS intrusions",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/"
+        },
+        {
+          "value": "Long URIs (>259 chars) with /.../ & cookieless /(X(...))/",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "IIS log pattern tied to NemesIIS path-smuggling probe",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/"
+        },
+        {
+          "value": "Unfamiliar .aspx files / Temporary ASP.NET Files writes",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Web shell / injected compilation artifacts (StopARTEX / Axonius)",
+          "sourceUrl": "https://stopartex.com/what-to-do"
+        },
+        {
+          "value": ".sorry ransomware extension & stolen machineKey reads",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Unit 42 Exchange exploitation cluster indicator",
+          "sourceUrl": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/"
+        }
+      ],
+      "steps": [
+        {
+          "id": "nm1",
+          "text": "Inventory every Windows host, VM, and container running IIS + classic ASP.NET (.NET Framework 3.5, 4.6.2–4.8.1), including Exchange, SharePoint, WSUS, RD Web Access, and Citrix StoreFront.",
+          "guardrail": false
+        },
+        {
+          "id": "nm2",
+          "text": "Apply the Dec 8, 2026 .NET Framework security update (separate from the monthly Windows rollup) AND the Dec 10 Windows update for CVE-2026-105519, then fully restart each server.",
+          "guardrail": false
+        },
+        {
+          "id": "nm3",
+          "text": "Immediately isolate or decommission internet-facing Windows Server 2012 / 2012 R2 hosts (no fix available); deploy WAF rules only as a temporary compensating control.",
+          "guardrail": false
+        },
+        {
+          "id": "nm4",
+          "text": "Inspect pre-patch servers for unfamiliar .aspx files, w3wp.exe spawning shells/certutil, and suspicious machineKey access; rotate ASP.NET machine keys and run Microsoft's Exchange Auth Cert/key reset if exposed.",
+          "guardrail": false
+        },
+        {
+          "id": "nm5",
+          "text": "Require explicit human approval before SOAR host isolation, production Exchange/IIS shutdowns, firewall blocking, or key/certificate rotation.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-105519",
+      "title": "Microsoft IIS Out-of-Band Cumulative Auth Bypass & RCE",
+      "vendor": "Microsoft (Windows / IIS)",
+      "type": "CVE",
+      "severity": "Critical",
+      "cvss": "Critical (Microsoft OOB; verify NVD)",
+      "kev": true,
+      "defaultStatus": "Open",
+      "disclosed": "Dec 10, 2026 (KEV Dec 10)",
+      "fixedIn": "Dec 10, 2026 Windows OOB Update + Reboot",
+      "cwe": "Auth Bypass / DoS / RCE (IIS Forms & URL Auth)",
+      "categories": [
+        "Initial Access — Unauthenticated Auth Bypass / RCE",
+        "Impact — Denial of Service (All Auth Modes)"
+      ],
+      "summary": "Out-of-band cumulative Windows security update released Dec 10, 2026 fixing an actively exploited Critical vulnerability in Microsoft IIS (added to CISA KEV Dec 10, 2026). Allows unauthenticated attackers to bypass ASP.NET Forms authentication or URL-based authorization, expose sensitive data, trigger DoS across any auth method, or achieve RCE depending on configuration. Paired with CVE-2026-142748 in StopARTEX remediation guidance.",
+      "caveat": "This Dec 10 cumulative Windows update includes the Dec 8 monthly Windows update, but does NOT include the Dec 8 .NET Framework update for CVE-2026-142748 — both must be installed, followed by a full server restart (recycling app pools is insufficient).",
+      "sources": [
+        {
+          "label": "Microsoft MSRC — Customer Guidance for OOB IIS Update CVE-2026-105519 (Dec 10, 2026)",
+          "url": "https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519"
+        },
+        {
+          "label": "CISA Alert — ASP.NET, .NET Framework & IIS (Updated Dec 11, 2026)",
+          "url": "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerabilities-impacting-aspnet-and-net-framework-require-immediate-patching"
+        },
+        {
+          "label": "CERT-EU Security Advisory 2026-024",
+          "url": "https://cert.europa.eu/publications/security-advisories/2026-024/"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "Unauthenticated requests reaching Forms/URL-auth endpoints",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "IIS log hunt for unexpected 200/302 responses without valid session",
+          "sourceUrl": "https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519"
+        },
+        {
+          "value": "Windows IIS hosts missing Dec 10, 2026 OOB patch or reboot",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Patch verification check via EDR / vulnerability management",
+          "sourceUrl": "https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519"
+        }
+      ],
+      "steps": [
+        {
+          "id": "ii1",
+          "text": "Prioritize all internet-facing Windows / Windows Server IIS hosts and business-critical web applications.",
+          "guardrail": false
+        },
+        {
+          "id": "ii2",
+          "text": "Install the Dec 10, 2026 out-of-band cumulative Windows security update (CVE-2026-105519) AND ensure the Dec 8 .NET Framework update (CVE-2026-142748) is also installed.",
+          "guardrail": false
+        },
+        {
+          "id": "ii3",
+          "text": "Fully restart each patched server (app-pool recycles or IIS restarts are NOT sufficient) and confirm patch compliance in Defender VM / patch tooling.",
+          "guardrail": false
+        },
+        {
+          "id": "ii4",
+          "text": "Audit IIS logs for anomalous unauthenticated access to Forms-authenticated or URL-authorized paths and unexpected worker-process crashes.",
+          "guardrail": false
+        },
+        {
+          "id": "ii5",
+          "text": "Require explicit human approval before SOAR host isolation, firewall blocks, or forced production reboots.",
+          "guardrail": true
+        }
+      ]
+    },
     {
       "id": "CVE-2026-143945",
       "title": "Node.js 26 Critical JSON.parse() Memory Corruption",
@@ -1187,6 +1362,238 @@
         {
           "id": "l5",
           "text": "Keep explicit human approval gates enabled in SOAR before host isolation, firewall blocking, IAM disablement/key revocation, OAuth removal, or workload termination.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "STOPARTEX-INTEL",
+      "title": "StopARTEX Community Threat-Intel Hub, IOCs & Feeds",
+      "vendor": "StopARTEX (Have I Been Squatted Project) / 264 Sources",
+      "type": "IOC Watch",
+      "severity": "Critical",
+      "cvss": "476 AI-Linked Attacks / 64 Countries",
+      "kev": false,
+      "defaultStatus": "Monitoring",
+      "disclosed": "Jul–Dec 30, 2026 (Updated Dec 31)",
+      "fixedIn": "Blocklists + CISA/ET/ES|QL Detections + <24h Patch SLA",
+      "cwe": "ARTEX Harness & Forks (AntiFox, ScopeWeaver, Pojun, etc.)",
+      "categories": [
+        "Command & Control — ARTEX Console & Fork Infrastructure",
+        "Discovery & Execution — Automated Intent/Worker Probes",
+        "Defense — Community Blocklists, Sigma & Suricata Rules"
+      ],
+      "summary": "Public defense hub compiling 264 sources on ARTEX (open-source AI pentesting harness published Jul 2026, taken down Oct 8, 2026; unofficial forks include AntiFox, ScopeWeaver, ARTEX-CC, Pojun, ARTEX-God, CodeScan-Artex, Artifex). Tracks 476 AI-linked attacks across 64 countries/territories (136 named/suspected ARTEX: Jul 0, Aug 0, Sep 1, Oct 15, Nov 40, Dec 80). Hosts 126 indicator rows plus downloadable feeds: 4,391 confirmed blocklist IPs (ips.txt), 14,276 60-day hunting IPs (history.csv), 8,511 total addresses (infrastructure.csv), 250 report-named IPs, STIX 2.1, and tool-ready SIEM/firewall exports.",
+      "caveat": "StopARTEX distinguishes Strong indicators (tagged Confirmed here) from Supporting indicators (tagged Hunting here). Bulk IP pools (4,391 blocklist / 8,511 all addresses / 14,276 60-day hunting) rotate rapidly on cloud hosts (e.g., Alibaba US AS45102, CTG Server AS152194) — do not rely on IP blocking alone, and consume live feeds directly from stopartex.com/iocs.",
+      "sources": [
+        {
+          "label": "StopARTEX — Home & Overview",
+          "url": "https://stopartex.com/"
+        },
+        {
+          "label": "StopARTEX — IOCs & Tool Blocklist Feeds (126 rows / 4,391 blocklist IPs)",
+          "url": "https://stopartex.com/iocs"
+        },
+        {
+          "label": "StopARTEX — Detection Queries (KQL / Splunk / Elastic / Sigma)",
+          "url": "https://stopartex.com/detection"
+        },
+        {
+          "label": "StopARTEX — TTPs (48 Behaviors & ATT&CK Navigator)",
+          "url": "https://stopartex.com/ttps"
+        },
+        {
+          "label": "StopARTEX — What To Do (Role-Based Playbooks)",
+          "url": "https://stopartex.com/what-to-do"
+        },
+        {
+          "label": "CISA Alert — Defending Against AOFs (Nov 30, 2026)",
+          "url": "https://www.cisa.gov/news-events/alerts/2026/11/30/defending-against-malicious-use-agentic-offensive-frameworks"
+        },
+        {
+          "label": "CISA Sigma Rule 261455 (ARTEX TLP:CLEAR)",
+          "url": "https://github.com/cisagov/Detection_Rules/blob/develop/Sigma_Rules/2026/ARTEX/CISA_SIGMA_261455_r1v1_ARTEX_TLP_CLEAR"
+        },
+        {
+          "label": "FBI Countershift 01 — Defend at Machine Speed (Dec 15, 2026)",
+          "url": "https://www.ic3.gov/CSA/2026/261215.pdf"
+        },
+        {
+          "label": "Singapore Police & CSA Advisory (AD-2026-021, Dec 27, 2026)",
+          "url": "https://www.csa.gov.sg/alerts-and-advisories/advisories/ad-2026-021/"
+        },
+        {
+          "label": "Microsoft Security Blog — What Defenders Need to Know About ARTEX (Nov 25, 2026)",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/"
+        },
+        {
+          "label": "Proofpoint — ET OPEN ARTEX Suricata Signatures",
+          "url": "https://www.proofpoint.com/us/blog/threat-insight/security-brief-emerging-threats-artex-signatures-available-community"
+        },
+        {
+          "label": "Elastic — ES|QL AOF User-Agent Detection Rule",
+          "url": "https://www.elastic.co/guide/en/security/current/potential-agentic-offensive-frameworks-user-agent.html"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "artex-enrich/1.0 | artex-agent | ARTEX-worker/1.0 | ArtexFleet-Recon/1.0",
+          "type": "Cloud",
+          "provenance": "Confirmed",
+          "note": "StopARTEX Strong HTTP User-Agent markers",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "X-Artx-Key | X-Artex-Replay-Nonce | X-Artex-Auth: basic",
+          "type": "Cloud",
+          "provenance": "Confirmed",
+          "note": "StopARTEX Strong custom HTTP headers",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "/zz_artx_bogus_<port>/ | /__artex_nonexistent_<number>__",
+          "type": "Cloud",
+          "provenance": "Confirmed",
+          "note": "StopARTEX Strong probe URL paths",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "C:\\ProgramData\\artx5v\\ | C:\\Windows\\Temp\\artx | /etc/cron.d/artx-ngx",
+          "type": "Process",
+          "provenance": "Confirmed",
+          "note": "StopARTEX Strong host persistence & staging paths",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "/usr/local/bin/artx-ngx-chisel | artx-guard.timer | zzartx0000.php",
+          "type": "Process",
+          "provenance": "Confirmed",
+          "note": "StopARTEX Strong Linux tunnel/timer/webshell artifacts",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "Behavior:Win64/ArtexAI",
+          "type": "Process",
+          "provenance": "Confirmed",
+          "note": "Microsoft Defender signature listed as Strong on StopARTEX",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "artx864-durable-admin | artex-i8357-root | artex-sa | artex-tbot-keepalive-*",
+          "type": "Identity",
+          "provenance": "Confirmed",
+          "note": "StopARTEX Strong cloud/IAM/K8s account naming patterns",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "CloudTrail sessions: artx-readonly | artx-pii",
+          "type": "Identity",
+          "provenance": "Confirmed",
+          "note": "StopARTEX Strong AWS CloudTrail session names",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "congdonglinux/artex (Docker image) | zz_artex_verify (container)",
+          "type": "Cloud",
+          "provenance": "Confirmed",
+          "note": "StopARTEX Strong backdoored image / verification container",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "SSH-2.0-ARTEX_probe | ARTEX_WRITE_PROBE | ARTX_PERSIST_OK",
+          "type": "Process",
+          "provenance": "Confirmed",
+          "note": "StopARTEX Strong command/banner strings",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "MurmurHash3 favicon: -576220750 | -1898746557 | 366286844 (ScopeWeaver)",
+          "type": "Cloud",
+          "provenance": "Confirmed",
+          "note": "StopARTEX Strong console favicon hashes (13 listed on /iocs)",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "https://stopartex.com/feeds/ips.txt (4,391 confirmed blocklist IPs)",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "Live machine-readable blocklist feed (STIX, Suricata, Zeek, WAF also available)",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "527b66e91b4b7d382fadffc6127e07b0c0543ef1c2d18ac0f16dfde9da8934d5",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "SHA-256 AdaptixC2 msdtc.exe (StopARTEX Supporting)",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "3fb5a9fb3e2cb1d6208966bd4e55d10282d19c7250d827efa560463d60a12ee4",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "SHA-256 BLOODALCHEMY loader (StopARTEX Supporting)",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "364251838edfcf5ef1107fa692da3c5bd9a540482449f645992830134bf807ab",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "SHA-256 BLOODALCHEMY payload (StopARTEX Supporting)",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "f585e980a16e52b8da2d2328dc5688cb0a1dc5cd",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "SHA-1 ZQAgent Linux backdoor (StopARTEX Supporting)",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "TCP port 8787 (default ARTEX console; also behind 443/80/8443/8080)",
+          "type": "IP",
+          "provenance": "Hunting",
+          "note": "Default hosting port (StopARTEX Supporting)",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "eyJhbGciOiJub25lIn0.eyJlbWFpbCI6InRlc3RAdGVzdC5jb20ifQ",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "alg:none JWT probe (StopARTEX Supporting)",
+          "sourceUrl": "https://stopartex.com/iocs"
+        },
+        {
+          "value": "tomicdd/artex (backdoored Docker image) | sink-* (GitHub runners)",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "StopARTEX Supporting container/CI artifacts",
+          "sourceUrl": "https://stopartex.com/iocs"
+        }
+      ],
+      "steps": [
+        {
+          "id": "sa1",
+          "text": "Ingest live StopARTEX feeds into SIEM/WAF/firewall pipelines (start in alert/dry-run mode): ips.txt (4,391 confirmed), indicators.csv (126 rows), history.csv (14,276 hunting), stix.json, or Suricata/Zeek/Elastic/Sentinel exports.",
+          "guardrail": false
+        },
+        {
+          "id": "sa2",
+          "text": "Deploy CISA Sigma rule 261455, Proofpoint ET OPEN ARTEX Suricata signatures, and Elastic ES|QL user-agent rules across web, proxy, EDR, and cloud telemetry.",
+          "guardrail": false
+        },
+        {
+          "id": "sa3",
+          "text": "Hunt logs for Strong ARTEX/fork strings (artex-*, artx-*, ScopeWeaver, AntiFox, X-Artx-Key, artx-readonly/artx-pii CloudTrail sessions) and bursty /zz_/nonexistent probe patterns.",
+          "guardrail": false
+        },
+        {
+          "id": "sa4",
+          "text": "Enforce MFA everywhere, disable legacy/device-code auth, rotate exposed long-lived keys, close unused portals, patch internet-facing flaws within 24 hours (including Dec IIS/.NET CVE-2026-142748 & CVE-2026-105519), and plant honeykeys/decoys.",
+          "guardrail": false
+        },
+        {
+          "id": "sa5",
+          "text": "Require explicit human approval before SOAR host isolation (do not reboot infected hosts during IR), firewall blocklist enforcement, IAM key revocation, or workload termination.",
           "guardrail": true
         }
       ]
