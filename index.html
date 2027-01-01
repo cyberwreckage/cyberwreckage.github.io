@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vulnerability &amp; OSINT Defense Tracker Dashboard</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none';">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1019'/%3E%3Cpath d='M16 4l9 3.5V15c0 6.2-3.9 11.1-9 13-5.1-1.9-9-6.8-9-13V7.5L16 4z' fill='%23132438' stroke='%2338bdf8' stroke-width='2'/%3E%3Cpath d='M11.5 16l3 3 6-6.5' fill='none' stroke='%2334d399' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root {
     --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -962,11 +965,13 @@
       <div>
         <h1>Vulnerability &amp; OSINT Defense Tracker</h1>
         <div class="brand-sub">
-          <span><span class="pulse-dot" id="sourceDot"></span> <span id="snapshotLabel">OSINT Snapshot: Dec 30, 2026</span></span>
+          <span><span class="pulse-dot" id="sourceDot"></span> <span id="snapshotLabel">OSINT Snapshot: Dec 31, 2026</span></span>
           <span>&bull;</span>
           <span id="dataSourceBadge" title="Loaded from ./data.json on HTTP/HTTPS or built-in offline fallback on file://">Offline Fallback</span>
           <span>&bull;</span>
           <span>Human-Approved SOAR Guardrails</span>
+          <span>&bull;</span>
+          <span style="color:var(--ok);font-weight:500;">Defensive Security Research &bull; Read-Only IOC Reference (Do Not Execute)</span>
         </div>
       </div>
     </div>
@@ -1033,7 +1038,7 @@
       </div>
       <button class="btn" id="expandAllBtn" type="button">Expand All</button>
       <button class="btn" id="collapseAllBtn" type="button">Collapse All</button>
-      <span class="results-count" id="resultsCount">Showing 13 of 13 items</span>
+      <span class="results-count" id="resultsCount">Showing 16 of 16 items</span>
     </div>
 
     <div class="filter-groups">
@@ -1125,6 +1130,266 @@
 
   const INITIAL_ITEMS = [
     {
+      "id": "CVE-2026-13403",
+      "title": "Trellix HX Console Zero-Day Chain (+ CVE-2026-107101, CVE-2026-107105)",
+      "vendor": "Trellix (HX Console / HX-DMZ)",
+      "type": "CVE",
+      "severity": "Critical",
+      "cvss": "10.0 / 9.2 / 9.2 (CVSS 4.0)",
+      "kev": true,
+      "defaultStatus": "Open",
+      "disclosed": "Dec 5–14, 2026 (KEV Dec 30)",
+      "fixedIn": "Trellix HX Dec 7, 2026 Hotfix (verify build)",
+      "cwe": "CWE-918 (SSRF) / Auth Bypass (Spoofing & Alt Path)",
+      "categories": [
+        "Initial Access — Unauthenticated Internet-Facing Console",
+        "Execution — Arbitrary Command Execution (CVSS 10.0)",
+        "Persistence — Unauthorized Security Content Upload"
+      ],
+      "summary": "Three actively exploited zero-day vulnerabilities in Trellix HX Console / HX-DMZ added to CISA KEV on Dec 30, 2026: CVE-2026-13403 (CVSS 4.0 10.0, SSRF in PDF generation endpoint enabling unauthenticated command execution), CVE-2026-107101 (CVSS 4.0 9.2, HTTP Host-header auth bypass), and CVE-2026-107105 (CVSS 4.0 9.2, auth bypass enabling arbitrary file uploads into the security-content update directory). Trellix confirmed exploitation on Dec 5 and released hotfixes starting Dec 7; CISA notes the three flaws are chainable.",
+      "caveat": "Trellix's advisory timeline reportedly contained a typo referencing CVE-2026-13404 (unrelated) — use CVE-2026-13403 in scanners and tickets. No victim count, attribution, or published post-exploitation artifacts are confirmed; assume possible pre-disclosure compromise.",
+      "sources": [
+        {
+          "label": "CISA Alert — Eight KEVs Added (Dec 30, 2026)",
+          "url": "https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog"
+        },
+        {
+          "label": "The Hacker News — CISA Flags 8 Exploited Flaws (Dec 31, 2026)",
+          "url": "https://thehackernews.com/2026/12/cisa-flags-8-actively-exploited-flaws.html"
+        },
+        {
+          "label": "Field Effect — Trellix HX Zero-Day Exploitation (Dec 23, 2026)",
+          "url": "https://fieldeffect.com/blog/trellix-hx-zero-day-exploitation"
+        },
+        {
+          "label": "SOCRadar — Trellix HX & vCenter Flaws Exploited (Dec 31, 2026)",
+          "url": "https://socradar.io/blog/trellix-hx-vmware-vcenter-exploited-flaws-cisa-kev/"
+        },
+        {
+          "label": "Cloud Security Alliance — Trellix HX Research Note (Dec 25, 2026)",
+          "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-trellix-hx-console-zero-day-exploitation-2/"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "Unfamiliar requests to /femex/ on HX Console",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "SOCRadar recommended HX appliance triage indicator",
+          "sourceUrl": "https://socradar.io/blog/trellix-hx-vmware-vcenter-exploited-flaws-cisa-kev/"
+        },
+        {
+          "value": "Unexpected files in security-content update directory",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Artifact tied to CVE-2026-107105 unauthorized upload path",
+          "sourceUrl": "https://socradar.io/blog/trellix-hx-vmware-vcenter-exploited-flaws-cisa-kev/"
+        },
+        {
+          "value": "Unexplained outbound connections or admin accounts on HX",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "Post-exploitation triage check on HX / HX-DMZ appliances",
+          "sourceUrl": "https://socradar.io/blog/trellix-hx-vmware-vcenter-exploited-flaws-cisa-kev/"
+        }
+      ],
+      "steps": [
+        {
+          "id": "tx1",
+          "text": "Inventory all Trellix HX and HX-DMZ appliances, especially internet-reachable agent-facing web services.",
+          "guardrail": false
+        },
+        {
+          "id": "tx2",
+          "text": "Apply Trellix's Dec 7, 2026+ HX hotfixes covering CVE-2026-13403, CVE-2026-107101, and CVE-2026-107105 (verify build against current Trellix support article).",
+          "guardrail": false
+        },
+        {
+          "id": "tx3",
+          "text": "Restrict HX administrative and agent-facing endpoints where feasible and verify CVE-2026-13403 (not typo CVE-2026-13404) in vulnerability scanners.",
+          "guardrail": false
+        },
+        {
+          "id": "tx4",
+          "text": "Conduct pre-patch forensic triage (back prior to Dec 5): inspect /femex/ requests, security-content update directory changes, outbound appliance traffic, and unexpected admin sessions.",
+          "guardrail": false
+        },
+        {
+          "id": "tx5",
+          "text": "Require explicit human approval before SOAR appliance isolation, firewall blocks disrupting endpoint telemetry, or rotating agent/admin credentials.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-94182",
+      "title": "PaperCut NG/MF Zero-Day Bundle (+ CVE-2026-160616, -160618, -160619)",
+      "vendor": "PaperCut (NG / MF Print Servers)",
+      "type": "CVE",
+      "severity": "Critical",
+      "cvss": "9.8 v3.1 / 9.3 v4.0 (CVE-2026-94182)",
+      "kev": true,
+      "defaultStatus": "Open",
+      "disclosed": "Dec 10 & Dec 29, 2026 (KEV Dec 30)",
+      "fixedIn": "26.0.8 / 25.0.15 (v24 & older: upgrade to 26.0.8)",
+      "cwe": "Weak Auth / Access Control / Path Traversal / Deserialization",
+      "categories": [
+        "Initial Access — Unauthenticated Token & Auth Bypass",
+        "Execution — Application Server Deserialization RCE",
+        "Privilege / Config — External API & Scan-to-Folder"
+      ],
+      "summary": "Four actively exploited PaperCut NG/MF flaws added to CISA KEV on Dec 30, 2026 (federal due Jan 2, 2027 for CVE-2026-94182; BOD 26-04 forensics triage required): CVE-2026-94182 (CVSS 9.8 v3.1 / 9.3 v4.0, unauthenticated Release Station XML-RPC token bypass; Dec 10 bulletin), CVE-2026-160616 (low-priv external API config tampering), CVE-2026-160618 (CVSS 4.0 5.9, high-priv scan-to-folder path traversal), and CVE-2026-160619 (unauthenticated deserialization RCE if crafted file written to sensitive location). Earlier 26.0.7 patched only CVE-2026-94182 — upgrade to 26.0.8 or 25.0.15.",
+      "caveat": "Release 24 and older have no patched branch — organizations must upgrade to 26.0.8. Also review PaperCut's Dec 10 Release Station XML-RPC configuration guidance, as updating the build alone may not complete remediation.",
+      "sources": [
+        {
+          "label": "CISA Alert — Eight KEVs Added (Dec 30, 2026)",
+          "url": "https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog"
+        },
+        {
+          "label": "PaperCut Security Vulnerability Log (Dec 28, 2026)",
+          "url": "https://www.papercut.com/kb/Main/security-vulnerability-log/"
+        },
+        {
+          "label": "Tenable — PaperCut NG/MF Zero-Day FAQ (Dec 24, 2026)",
+          "url": "https://www.tenable.com/blog/frequently-asked-questions-about-papercut-ngmf-zero-day-vulnerabilities"
+        },
+        {
+          "label": "Senserva — CVE-2026-94182 KEV Summary (Dec 30, 2026)",
+          "url": "https://senserva.com/cve/CVE-2026-94182.html"
+        },
+        {
+          "label": "EXEO — CVE-2026-160618 Advisory (Dec 30, 2026)",
+          "url": "https://exeo.net/en/threat-intelligence/actively-exploited-path-traversal-vulnerability-in-papercut-mf-cve-2026-160618/"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "Unauthenticated Release Station XML-RPC token requests",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Recommended hunt tied to CVE-2026-94182",
+          "sourceUrl": "https://www.papercut.com/kb/Main/security-vulnerability-log/"
+        },
+        {
+          "value": "Unexpected files in PaperCut Application Server dirs",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Recommended hunt tied to CVE-2026-160619 / -160618",
+          "sourceUrl": "https://www.papercut.com/kb/Main/security-vulnerability-log/"
+        },
+        {
+          "value": "PaperCut NG/MF servers below 26.0.8 / 25.0.15",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Asset exposure check (v24 & older require 26.0.8)",
+          "sourceUrl": "https://www.tenable.com/blog/frequently-asked-questions-about-papercut-ngmf-zero-day-vulnerabilities"
+        }
+      ],
+      "steps": [
+        {
+          "id": "pc1",
+          "text": "Inventory all PaperCut NG and MF print servers (including standalone appliances often missed by routine patching) and flag any running below 26.0.8 / 25.0.15.",
+          "guardrail": false
+        },
+        {
+          "id": "pc2",
+          "text": "Upgrade immediately to PaperCut NG/MF 26.0.8 or 25.0.15 (upgrade v24 and older directly to 26.0.8); target Jan 2, 2027 outer bound per CISA KEV.",
+          "guardrail": false
+        },
+        {
+          "id": "pc3",
+          "text": "Apply PaperCut's Dec 10 Release Station XML-RPC hardening guidance and restrict external/internet access to PaperCut admin and API ports.",
+          "guardrail": false
+        },
+        {
+          "id": "pc4",
+          "text": "Review pre-patch Application Server logs for unauthorized XML-RPC token issuance, external API config changes, scan-to-folder anomalies, and unexpected file writes.",
+          "guardrail": false
+        },
+        {
+          "id": "pc5",
+          "text": "Require explicit human approval before SOAR print-server isolation, firewall blocking, or service account/credential rotation.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149566",
+      "title": "Broadcom VMware vCenter OS Command Injection (VMSA-2026-0012.1)",
+      "vendor": "Broadcom / VMware vCenter Server",
+      "type": "CVE",
+      "severity": "High",
+      "cvss": "7.2 (CVSS 3.1, VMware CNA)",
+      "kev": true,
+      "defaultStatus": "Open",
+      "disclosed": "Dec 17, 2026 (KEV Dec 30)",
+      "fixedIn": "9.1.2.0100 / 9.0.2.0400 / 8.0 U3n",
+      "cwe": "CWE-78 (OS Command Injection)",
+      "categories": [
+        "Execution — Sendmail Workflow OS Command Injection",
+        "Privilege Escalation — vCenter Admin to Host OS"
+      ],
+      "summary": "OS command injection vulnerability in VMware vCenter's sendmail workflow allowing an attacker with network access and administrator privileges to execute arbitrary commands on the vCenter Server (CVSS 3.1 7.2, PR:H). Broadcom disclosed it Dec 17 without citing wild exploitation, but CISA added it to KEV on Dec 30, 2026 (BOD 26-04 due Jan 2, 2027; forensics triage required). Third exploited vCenter flaw in two months after CVE-2026-123890 and CVE-2026-123903.",
+      "caveat": "8.0 U3m and 9.1.2 are NOT sufficient — upgrade to 8.0 U3n, 9.0.2.0400, or 9.1.2.0100 (presume 7.0 and older affected). No vendor workaround exists. Note prior unpatched auth bypasses CVE-2026-123890 / CVE-2026-123903 can supply the required admin access.",
+      "sources": [
+        {
+          "label": "CISA Alert — Eight KEVs Added (Dec 30, 2026)",
+          "url": "https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog"
+        },
+        {
+          "label": "SecurityWeek — Third VMware vCenter Flaw Exploited (Dec 31, 2026)",
+          "url": "https://www.securityweek.com/third-vmware-vcenter-flaw-flagged-as-exploited-in-two-months/"
+        },
+        {
+          "label": "Tuskira — CVE-2026-149566 Advisory (Dec 30, 2026)",
+          "url": "https://www.tuskira.ai/advisories/cve-2026-149566"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "Unrecognized/shared vCenter admin accounts & sign-ins",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "CISA BOD 26-04 forensics triage check (PR:H prerequisite)",
+          "sourceUrl": "https://www.tuskira.ai/advisories/cve-2026-149566"
+        },
+        {
+          "value": "vCenter builds < 9.1.2.0100 / 9.0.2.0400 / 8.0 U3n",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "8.0 U3m & 9.1.2 remain vulnerable; presume 7.0 and older affected",
+          "sourceUrl": "https://www.tuskira.ai/advisories/cve-2026-149566"
+        }
+      ],
+      "steps": [
+        {
+          "id": "vc1",
+          "text": "Inventory all VMware vCenter Server, Cloud Foundation 5.x, and Telco Cloud instances and check exact build versions (8.0 U3m and 9.1.2 are NOT fixed).",
+          "guardrail": false
+        },
+        {
+          "id": "vc2",
+          "text": "Upgrade to vCenter 9.1.2.0100, 9.0.2.0400, or 8.0 U3n per Broadcom VMSA-2026-0012.1 (target Jan 2, 2027 per CISA KEV); confirm prior CVE-2026-123890 / CVE-2026-123903 fixes are installed.",
+          "guardrail": false
+        },
+        {
+          "id": "vc3",
+          "text": "No workaround exists: restrict network access to vCenter management interfaces strictly to trusted admin subnets/VPN and prune unnecessary admin privileges.",
+          "guardrail": false
+        },
+        {
+          "id": "vc4",
+          "text": "Perform pre-patch forensics triage: audit vCenter administrator accounts, shared/stale accounts, recent admin sign-ins, and sendmail workflow execution logs.",
+          "guardrail": false
+        },
+        {
+          "id": "vc5",
+          "text": "Require explicit human approval before SOAR vCenter isolation, admin account disablement, or firewall rule changes affecting hypervisor management.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-142748",
       "title": "Microsoft IIS / ASP.NET .NET Framework RCE (NemesIIS)",
       "vendor": "Microsoft (.NET Framework / IIS)",
@@ -1167,7 +1432,7 @@
       ],
       "iocs": [
         {
-          "value": "w3wp.exe spawning cmd.exe / powershell.exe / whoami / certutil",
+          "value": "w3wp[.]exe spawning cmd[.]exe / powershell[.]exe / whoami / certutil",
           "type": "Process",
           "provenance": "Hunting",
           "note": "Primary post-exploitation behavior observed in NemesIIS intrusions",
@@ -1213,7 +1478,7 @@
         },
         {
           "id": "nm4",
-          "text": "Inspect pre-patch servers for unfamiliar .aspx files, w3wp.exe spawning shells/certutil, and suspicious machineKey access; rotate ASP.NET machine keys and run Microsoft's Exchange Auth Cert/key reset if exposed.",
+          "text": "Inspect pre-patch servers for unfamiliar .aspx files, w3wp[.]exe spawning shells/certutil, and suspicious machineKey access; rotate ASP.NET machine keys and run Microsoft's Exchange Auth Cert/key reset if exposed.",
           "guardrail": false
         },
         {
@@ -1688,7 +1953,7 @@
         "Execution — Memory Corruption (Lab KASLR Off)",
         "Network — Dual-Stack IPv4/IPv6 ICMP Error"
       ],
-      "summary": "Unauthenticated remote memory-corruption flaw (ConfusedTCP) in Linux kernel IPv4 ICMP error handling (tcp_v4_err(), udp_err(), ipv4_sk_update_pmtu()) affecting dual-stack IPv4/IPv6 servers since ~v3.6 (root defect ~2.6.12-rc2). Forged ICMPv4 errors quoting placeholder address 127.0.0.6 can resolve an IPv6 socket bound to ::, caching an rtable pointer later read as rt6_info (up to 32-byte slab OOB read). Demonstrated crashing a default Ubuntu 24.04 nginx server in 48 min; L2TP-over-UDP/IPv6 without a peer port requires no guessing.",
+      "summary": "Unauthenticated remote memory-corruption flaw (ConfusedTCP) in Linux kernel IPv4 ICMP error handling (tcp_v4_err(), udp_err(), ipv4_sk_update_pmtu()) affecting dual-stack IPv4/IPv6 servers since ~v3.6 (root defect ~2.6.12-rc2). Forged ICMPv4 errors quoting placeholder address 127.0.0[.]6 can resolve an IPv6 socket bound to ::, caching an rtable pointer later read as rt6_info (up to 32-byte slab OOB read). Demonstrated crashing a default Ubuntu 24.04 nginx server in 48 min; L2TP-over-UDP/IPv6 without a peer port requires no guessing.",
       "caveat": "Uptycs lists High (no official NVD CVSS assigned yet); researcher Juan Agustin Niccolini lists 8.1. RCE was only shown in lab conditions with KASLR disabled and a precomputed hash collision. No confirmed in-the-wild exploitation or CISA KEV listing as of Dec 30, 2026. Branches 6.12, 6.6, and 6.1 lacked stable upstream fixes as of Dec 29.",
       "sources": [
         {
@@ -1706,7 +1971,7 @@
       ],
       "iocs": [
         {
-          "value": "ICMPv4 dst-unreach quoting 127.0.0.6 (!lo)",
+          "value": "ICMPv4 dst-unreach quoting 127.0.0[.]6 (!lo)",
           "type": "Cloud",
           "provenance": "Hunting",
           "note": "Network hunt/mitigation signature for forged ICMP error payloads",
@@ -1986,189 +2251,189 @@
       ],
       "iocs": [
         {
-          "value": "43.162.217.241",
+          "value": "43.162.217[.]241",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool (Dec 19-20 wave)",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "43.162.133.89",
+          "value": "43.162.133[.]89",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "119.28.10.96",
+          "value": "119.28.10[.]96",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "101.32.76.2",
+          "value": "101.32.76[.]2",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "43.132.115.221",
+          "value": "43.132.115[.]221",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "43.132.131.52",
+          "value": "43.132.131[.]52",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "43.162.132.81",
+          "value": "43.162.132[.]81",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "101.32.72.225",
+          "value": "101.32.72[.]225",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "43.132.193.105",
+          "value": "43.132.193[.]105",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "43.154.207.124",
+          "value": "43.154.207[.]124",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "101.32.207.229",
+          "value": "101.32.207[.]229",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "43.135.19.148",
+          "value": "43.135.19[.]148",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "43.129.162.44",
+          "value": "43.129.162[.]44",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "43.132.192.10",
+          "value": "43.132.192[.]10",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "101.32.202.214",
+          "value": "101.32.202[.]214",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "43.132.198.185",
+          "value": "43.132.198[.]185",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "43.135.41.35",
+          "value": "43.135.41[.]35",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "43.135.15.21",
+          "value": "43.135.15[.]21",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "43.135.87.132",
+          "value": "43.135.87[.]132",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "43.159.193.195",
+          "value": "43.159.193[.]195",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "129.226.120.225",
+          "value": "129.226.120[.]225",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "150.109.104.46",
+          "value": "150.109.104[.]46",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "124.156.107.54",
+          "value": "124.156.107[.]54",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "MSFT Storm-3429 HK pool",
           "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
         },
         {
-          "value": "20.190.144.170",
+          "value": "20.190.144[.]170",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "Ivanti Dec 22 update (South Korea / Singapore list)",
           "sourceUrl": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html"
         },
         {
-          "value": "43.135.107.74",
+          "value": "43.135.107[.]74",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "Ivanti Dec 22 update (South Korea / Singapore list)",
           "sourceUrl": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html"
         },
         {
-          "value": "43.135.107.146",
+          "value": "43.135.107[.]146",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "Ivanti Dec 22 update (South Korea / Singapore list)",
           "sourceUrl": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html"
         },
         {
-          "value": "40.126.35.153",
+          "value": "40.126.35[.]153",
           "type": "IP",
           "provenance": "Confirmed",
           "note": "Ivanti Dec 22 update (South Korea / Singapore list)",
@@ -2595,7 +2860,7 @@
           "value": "527b66e91b4b7d382fadffc6127e07b0c0543ef1c2d18ac0f16dfde9da8934d5",
           "type": "Process",
           "provenance": "Hunting",
-          "note": "SHA-256 AdaptixC2 msdtc.exe (StopARTEX Supporting)",
+          "note": "SHA-256 AdaptixC2 msdtc[.]exe (StopARTEX Supporting)",
           "sourceUrl": "https://stopartex.com/iocs"
         },
         {
@@ -2674,8 +2939,8 @@
   // Active dataset (initialized from built-in offline fallback, upgraded via ./data.json on HTTP/HTTPS)
   let activeThresholds = THRESHOLDS;
   let activeItems = INITIAL_ITEMS;
-  let activeSnapshotDate = "2026-12-30";
-  let activeSnapshotLabel = "Dec 30, 2026";
+  let activeSnapshotDate = "2026-12-31";
+  let activeSnapshotLabel = "Dec 31, 2026";
   let dataSourceMode = "fallback";
 
   function safeUrl(raw) {
@@ -2840,7 +3105,8 @@
   }
 
   function csvEscape(val) {
-    const s = String(val == null ? "" : val);
+    let s = String(val == null ? "" : val);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
@@ -2975,7 +3241,7 @@
             <div class="drawer-grid">
               <div>
                 <div class="panel">
-                  <div class="panel-title">Verified OSINT Summary</div>
+                  <div class="panel-title">Public OSINT Summary</div>
                   <p class="summary-text">${escapeHtml(item.summary)}</p>
                   <div class="meta-kv">
                     <div class="kv-item"><div class="kv-label">Severity / Score</div><div class="kv-val">${escapeHtml(item.cvss)}</div></div>
@@ -3069,13 +3335,15 @@
 
   function renderThresholds() {
     const el = document.getElementById("thresholdsContainer");
-    el.innerHTML = activeThresholds.map(t => `
+    el.innerHTML = activeThresholds.map(t => {
+      const pct = Math.min(100, Math.max(0, Number(t.pct) || 0));
+      return `
       <div class="threshold-row">
         <div style="color:var(--text);font-weight:500;">${escapeHtml(t.label)}</div>
-        <div class="threshold-bar"><div class="threshold-fill" style="width:${t.pct}%"></div></div>
+        <div class="threshold-bar"><div class="threshold-fill" style="width:${pct}%"></div></div>
         <div style="font-family:var(--font-mono);color:var(--accent);font-weight:700;text-align:right;">${escapeHtml(t.display)}</div>
-      </div>
-    `).join("");
+      </div>`;
+    }).join("");
   }
 
   function triggerDownload(filename, content, mime) {

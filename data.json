@@ -2,12 +2,10 @@
   "schemaVersion": "1.0",
   "snapshotDate": "2026-12-31",
   "snapshotLabel": "Dec 31, 2026",
-  "sourceNotes": "Curated OSINT snapshot verified Dec 30, 2026 (including StopARTEX intelligence updated Dec 31, 2026 UTC) plus automated CISA KEV additions via GitHub Actions (scripts/update_kev.py). Confirmed advisory IOCs / StopARTEX Strong indicators are separated from Supporting/hunting indicators and ARTEX library watchlists.",
+  "sourceNotes": "Curated OSINT snapshot updated Dec 31, 2026 with CISA's Dec 30, 2026 8-CVE KEV batch (Trellix HX, PaperCut NG/MF, VMware vCenter) and StopARTEX intelligence, plus automated daily CISA KEV additions via GitHub Actions (scripts/update_kev.py). Confirmed advisory IOCs are separated from hunting indicators.",
   "kevContext": {
     "cisaKev2026MidDec": 366,
-    "cisaKevSource": "https://blogs.cisco.com/security/the-exploitation-gap-is-widening",
-    "catalogCount": 1882,
-    "lastKevSync": "2026-12-31T05:02:39.048866+00:00"
+    "cisaKevSource": "https://blogs.cisco.com/security/the-exploitation-gap-is-widening"
   },
   "slaTargetsMinutes": {
     "detect": 1,
@@ -56,553 +54,261 @@
   ],
   "items": [
     {
+      "id": "CVE-2026-13403",
+      "title": "Trellix HX Console Zero-Day Chain (+ CVE-2026-107101, CVE-2026-107105)",
+      "vendor": "Trellix (HX Console / HX-DMZ)",
+      "type": "CVE",
+      "severity": "Critical",
+      "cvss": "10.0 / 9.2 / 9.2 (CVSS 4.0)",
+      "kev": true,
+      "defaultStatus": "Open",
+      "disclosed": "Dec 5–14, 2026 (KEV Dec 30)",
+      "fixedIn": "Trellix HX Dec 7, 2026 Hotfix (verify build)",
+      "cwe": "CWE-918 (SSRF) / Auth Bypass (Spoofing & Alt Path)",
+      "categories": [
+        "Initial Access — Unauthenticated Internet-Facing Console",
+        "Execution — Arbitrary Command Execution (CVSS 10.0)",
+        "Persistence — Unauthorized Security Content Upload"
+      ],
+      "summary": "Three actively exploited zero-day vulnerabilities in Trellix HX Console / HX-DMZ added to CISA KEV on Dec 30, 2026: CVE-2026-13403 (CVSS 4.0 10.0, SSRF in PDF generation endpoint enabling unauthenticated command execution), CVE-2026-107101 (CVSS 4.0 9.2, HTTP Host-header auth bypass), and CVE-2026-107105 (CVSS 4.0 9.2, auth bypass enabling arbitrary file uploads into the security-content update directory). Trellix confirmed exploitation on Dec 5 and released hotfixes starting Dec 7; CISA notes the three flaws are chainable.",
+      "caveat": "Trellix's advisory timeline reportedly contained a typo referencing CVE-2026-13404 (unrelated) — use CVE-2026-13403 in scanners and tickets. No victim count, attribution, or published post-exploitation artifacts are confirmed; assume possible pre-disclosure compromise.",
+      "sources": [
+        {
+          "label": "CISA Alert — Eight KEVs Added (Dec 30, 2026)",
+          "url": "https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog"
+        },
+        {
+          "label": "The Hacker News — CISA Flags 8 Exploited Flaws (Dec 31, 2026)",
+          "url": "https://thehackernews.com/2026/12/cisa-flags-8-actively-exploited-flaws.html"
+        },
+        {
+          "label": "Field Effect — Trellix HX Zero-Day Exploitation (Dec 23, 2026)",
+          "url": "https://fieldeffect.com/blog/trellix-hx-zero-day-exploitation"
+        },
+        {
+          "label": "SOCRadar — Trellix HX & vCenter Flaws Exploited (Dec 31, 2026)",
+          "url": "https://socradar.io/blog/trellix-hx-vmware-vcenter-exploited-flaws-cisa-kev/"
+        },
+        {
+          "label": "Cloud Security Alliance — Trellix HX Research Note (Dec 25, 2026)",
+          "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-trellix-hx-console-zero-day-exploitation-2/"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "Unfamiliar requests to /femex/ on HX Console",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "SOCRadar recommended HX appliance triage indicator",
+          "sourceUrl": "https://socradar.io/blog/trellix-hx-vmware-vcenter-exploited-flaws-cisa-kev/"
+        },
+        {
+          "value": "Unexpected files in security-content update directory",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Artifact tied to CVE-2026-107105 unauthorized upload path",
+          "sourceUrl": "https://socradar.io/blog/trellix-hx-vmware-vcenter-exploited-flaws-cisa-kev/"
+        },
+        {
+          "value": "Unexplained outbound connections or admin accounts on HX",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "Post-exploitation triage check on HX / HX-DMZ appliances",
+          "sourceUrl": "https://socradar.io/blog/trellix-hx-vmware-vcenter-exploited-flaws-cisa-kev/"
+        }
+      ],
+      "steps": [
+        {
+          "id": "tx1",
+          "text": "Inventory all Trellix HX and HX-DMZ appliances, especially internet-reachable agent-facing web services.",
+          "guardrail": false
+        },
+        {
+          "id": "tx2",
+          "text": "Apply Trellix's Dec 7, 2026+ HX hotfixes covering CVE-2026-13403, CVE-2026-107101, and CVE-2026-107105 (verify build against current Trellix support article).",
+          "guardrail": false
+        },
+        {
+          "id": "tx3",
+          "text": "Restrict HX administrative and agent-facing endpoints where feasible and verify CVE-2026-13403 (not typo CVE-2026-13404) in vulnerability scanners.",
+          "guardrail": false
+        },
+        {
+          "id": "tx4",
+          "text": "Conduct pre-patch forensic triage (back prior to Dec 5): inspect /femex/ requests, security-content update directory changes, outbound appliance traffic, and unexpected admin sessions.",
+          "guardrail": false
+        },
+        {
+          "id": "tx5",
+          "text": "Require explicit human approval before SOAR appliance isolation, firewall blocks disrupting endpoint telemetry, or rotating agent/admin credentials.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-94182",
-      "title": "PaperCut PaperCut NG/MF — PaperCut NG/MF Weak Authentication Vulnerability",
-      "vendor": "PaperCut / PaperCut NG/MF",
+      "title": "PaperCut NG/MF Zero-Day Bundle (+ CVE-2026-160616, -160618, -160619)",
+      "vendor": "PaperCut (NG / MF Print Servers)",
       "type": "CVE",
-      "severity": "High",
-      "cvss": "KEV Active (verify NVD score)",
+      "severity": "Critical",
+      "cvss": "9.8 v3.1 / 9.3 v4.0 (CVE-2026-94182)",
       "kev": true,
       "defaultStatus": "Open",
-      "disclosed": "KEV Added Dec 30, 2026",
-      "fixedIn": "Vendor patch (KEV due Jan 2, 2027)",
-      "cwe": "CWE-1390",
+      "disclosed": "Dec 10 & Dec 29, 2026 (KEV Dec 30)",
+      "fixedIn": "26.0.8 / 25.0.15 (v24 & older: upgrade to 26.0.8)",
+      "cwe": "Weak Auth / Access Control / Path Traversal / Deserialization",
       "categories": [
-        "Initial Access — Known Exploited Vulnerability",
-        "Active Exploitation — CISA KEV Catalog"
+        "Initial Access — Unauthenticated Token & Auth Bypass",
+        "Execution — Application Server Deserialization RCE",
+        "Privilege / Config — External API & Scan-to-Folder"
       ],
-      "summary": "PaperCut NG/MF contains a weak authentication vulnerability in its Release Station XML-RPC functionality that can allow an unauthenticated remote attacker to obtain a valid authentication token and access protected application functionality. Added to CISA KEV on Dec 30, 2026 with federal due date Jan 2, 2027.",
-      "caveat": "Auto-ingested from the official CISA KEV JSON feed. Verify CVSS score, affected/fixed versions, and vendor IOCs against primary advisories.",
+      "summary": "Four actively exploited PaperCut NG/MF flaws added to CISA KEV on Dec 30, 2026 (federal due Jan 2, 2027 for CVE-2026-94182; BOD 26-04 forensics triage required): CVE-2026-94182 (CVSS 9.8 v3.1 / 9.3 v4.0, unauthenticated Release Station XML-RPC token bypass; Dec 10 bulletin), CVE-2026-160616 (low-priv external API config tampering), CVE-2026-160618 (CVSS 4.0 5.9, high-priv scan-to-folder path traversal), and CVE-2026-160619 (unauthenticated deserialization RCE if crafted file written to sensitive location). Earlier 26.0.7 patched only CVE-2026-94182 — upgrade to 26.0.8 or 25.0.15.",
+      "caveat": "Release 24 and older have no patched branch — organizations must upgrade to 26.0.8. Also review PaperCut's Dec 10 Release Station XML-RPC configuration guidance, as updating the build alone may not complete remediation.",
       "sources": [
         {
-          "label": "CISA KEV Catalog — CVE-2026-94182 (Added Dec 30, 2026)",
-          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+          "label": "CISA Alert — Eight KEVs Added (Dec 30, 2026)",
+          "url": "https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog"
         },
         {
-          "label": "NVD — CVE-2026-94182 Detail",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-94182"
+          "label": "PaperCut Security Vulnerability Log (Dec 28, 2026)",
+          "url": "https://www.papercut.com/kb/Main/security-vulnerability-log/"
         },
         {
-          "label": "Vendor / Reference Advisory — CVE-2026-94182",
-          "url": "https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/"
+          "label": "Tenable — PaperCut NG/MF Zero-Day FAQ (Dec 24, 2026)",
+          "url": "https://www.tenable.com/blog/frequently-asked-questions-about-papercut-ngmf-zero-day-vulnerabilities"
+        },
+        {
+          "label": "Senserva — CVE-2026-94182 KEV Summary (Dec 30, 2026)",
+          "url": "https://senserva.com/cve/CVE-2026-94182.html"
+        },
+        {
+          "label": "EXEO — CVE-2026-160618 Advisory (Dec 30, 2026)",
+          "url": "https://exeo.net/en/threat-intelligence/actively-exploited-path-traversal-vulnerability-in-papercut-mf-cve-2026-160618/"
         }
       ],
       "iocs": [
         {
-          "value": "PaperCut PaperCut NG/MF asset exposure inventory",
+          "value": "Unauthenticated Release Station XML-RPC token requests",
           "type": "Cloud",
           "provenance": "Hunting",
-          "note": "Recommended check: identify internet-facing or unpatched assets matching this KEV entry",
-          "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+          "note": "Recommended hunt tied to CVE-2026-94182",
+          "sourceUrl": "https://www.papercut.com/kb/Main/security-vulnerability-log/"
+        },
+        {
+          "value": "Unexpected files in PaperCut Application Server dirs",
+          "type": "Process",
+          "provenance": "Hunting",
+          "note": "Recommended hunt tied to CVE-2026-160619 / -160618",
+          "sourceUrl": "https://www.papercut.com/kb/Main/security-vulnerability-log/"
+        },
+        {
+          "value": "PaperCut NG/MF servers below 26.0.8 / 25.0.15",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Asset exposure check (v24 & older require 26.0.8)",
+          "sourceUrl": "https://www.tenable.com/blog/frequently-asked-questions-about-papercut-ngmf-zero-day-vulnerabilities"
         }
       ],
       "steps": [
         {
-          "id": "cve202694182-1",
-          "text": "Inventory all PaperCut PaperCut NG/MF instances and prioritize internet-facing or critical systems.",
+          "id": "pc1",
+          "text": "Inventory all PaperCut NG and MF print servers (including standalone appliances often missed by routine patching) and flag any running below 26.0.8 / 25.0.15.",
           "guardrail": false
         },
         {
-          "id": "cve202694182-2",
-          "text": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+          "id": "pc2",
+          "text": "Upgrade immediately to PaperCut NG/MF 26.0.8 or 25.0.15 (upgrade v24 and older directly to 26.0.8); target Jan 2, 2027 outer bound per CISA KEV.",
           "guardrail": false
         },
         {
-          "id": "cve202694182-3",
-          "text": "Review NVD and vendor advisories to verify CVSS score, affected builds, and confirm fixed release (CVE-2026-94182).",
+          "id": "pc3",
+          "text": "Apply PaperCut's Dec 10 Release Station XML-RPC hardening guidance and restrict external/internet access to PaperCut admin and API ports.",
           "guardrail": false
         },
         {
-          "id": "cve202694182-4",
-          "text": "Hunt logs and endpoint/network telemetry for pre-patch exploitation indicators targeting PaperCut NG/MF.",
+          "id": "pc4",
+          "text": "Review pre-patch Application Server logs for unauthorized XML-RPC token issuance, external API config changes, scan-to-folder anomalies, and unexpected file writes.",
           "guardrail": false
         },
         {
-          "id": "cve202694182-5",
-          "text": "Require explicit human approval before SOAR host isolation, firewall blocking, IAM/key revocation, or workload termination.",
-          "guardrail": true
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-160619",
-      "title": "PaperCut MF — PaperCut MF Deserialization of Untrusted Data Vulnerability",
-      "vendor": "PaperCut / MF",
-      "type": "CVE",
-      "severity": "High",
-      "cvss": "KEV Active (verify NVD score)",
-      "kev": true,
-      "defaultStatus": "Open",
-      "disclosed": "KEV Added Dec 30, 2026",
-      "fixedIn": "Vendor patch (KEV due Jan 2, 2027)",
-      "cwe": "CWE-502",
-      "categories": [
-        "Initial Access — Known Exploited Vulnerability",
-        "Active Exploitation — CISA KEV Catalog"
-      ],
-      "summary": "PaperCut MF contains a deserialization of untrusted data vulnerability that can allow an attacker able to place a crafted file in a sensitive location to execute arbitrary code with Application Server privileges. Added to CISA KEV on Dec 30, 2026 with federal due date Jan 2, 2027.",
-      "caveat": "Auto-ingested from the official CISA KEV JSON feed. Verify CVSS score, affected/fixed versions, and vendor IOCs against primary advisories.",
-      "sources": [
-        {
-          "label": "CISA KEV Catalog — CVE-2026-160619 (Added Dec 30, 2026)",
-          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        },
-        {
-          "label": "NVD — CVE-2026-160619 Detail",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160619"
-        },
-        {
-          "label": "Vendor / Reference Advisory — CVE-2026-160619",
-          "url": "https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/"
-        }
-      ],
-      "iocs": [
-        {
-          "value": "PaperCut MF asset exposure inventory",
-          "type": "Cloud",
-          "provenance": "Hunting",
-          "note": "Recommended check: identify internet-facing or unpatched assets matching this KEV entry",
-          "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        }
-      ],
-      "steps": [
-        {
-          "id": "cve2026160619-1",
-          "text": "Inventory all PaperCut MF instances and prioritize internet-facing or critical systems.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160619-2",
-          "text": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160619-3",
-          "text": "Review NVD and vendor advisories to verify CVSS score, affected builds, and confirm fixed release (CVE-2026-160619).",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160619-4",
-          "text": "Hunt logs and endpoint/network telemetry for pre-patch exploitation indicators targeting MF.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160619-5",
-          "text": "Require explicit human approval before SOAR host isolation, firewall blocking, IAM/key revocation, or workload termination.",
-          "guardrail": true
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-160618",
-      "title": "PaperCut NG/MF — PaperCut MF External Control of File Name or Path Vulnerability",
-      "vendor": "PaperCut / NG/MF",
-      "type": "CVE",
-      "severity": "High",
-      "cvss": "KEV Active (verify NVD score)",
-      "kev": true,
-      "defaultStatus": "Open",
-      "disclosed": "KEV Added Dec 30, 2026",
-      "fixedIn": "Vendor patch (KEV due Jan 13, 2027)",
-      "cwe": "CWE-73",
-      "categories": [
-        "Initial Access — Known Exploited Vulnerability",
-        "Active Exploitation — CISA KEV Catalog"
-      ],
-      "summary": "PaperCut MF contains an external control of file name or path vulnerability that can allow a privileged attacker to write attacker-controlled content to locations writable by the Application Server account. Added to CISA KEV on Dec 30, 2026 with federal due date Jan 13, 2027.",
-      "caveat": "Auto-ingested from the official CISA KEV JSON feed. Verify CVSS score, affected/fixed versions, and vendor IOCs against primary advisories.",
-      "sources": [
-        {
-          "label": "CISA KEV Catalog — CVE-2026-160618 (Added Dec 30, 2026)",
-          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        },
-        {
-          "label": "NVD — CVE-2026-160618 Detail",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160618"
-        },
-        {
-          "label": "Vendor / Reference Advisory — CVE-2026-160618",
-          "url": "https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/"
-        }
-      ],
-      "iocs": [
-        {
-          "value": "PaperCut NG/MF asset exposure inventory",
-          "type": "Cloud",
-          "provenance": "Hunting",
-          "note": "Recommended check: identify internet-facing or unpatched assets matching this KEV entry",
-          "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        }
-      ],
-      "steps": [
-        {
-          "id": "cve2026160618-1",
-          "text": "Inventory all PaperCut NG/MF instances and prioritize internet-facing or critical systems.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160618-2",
-          "text": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160618-3",
-          "text": "Review NVD and vendor advisories to verify CVSS score, affected builds, and confirm fixed release (CVE-2026-160618).",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160618-4",
-          "text": "Hunt logs and endpoint/network telemetry for pre-patch exploitation indicators targeting NG/MF.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160618-5",
-          "text": "Require explicit human approval before SOAR host isolation, firewall blocking, IAM/key revocation, or workload termination.",
-          "guardrail": true
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-160616",
-      "title": "PaperCut PaperCut NG/MF — PaperCut NG/MF Insufficient Granularity of Access Control Vulnerability",
-      "vendor": "PaperCut / PaperCut NG/MF",
-      "type": "CVE",
-      "severity": "High",
-      "cvss": "KEV Active (verify NVD score)",
-      "kev": true,
-      "defaultStatus": "Open",
-      "disclosed": "KEV Added Dec 30, 2026",
-      "fixedIn": "Vendor patch (KEV due Jan 13, 2027)",
-      "cwe": "CWE-1220",
-      "categories": [
-        "Initial Access — Known Exploited Vulnerability",
-        "Active Exploitation — CISA KEV Catalog"
-      ],
-      "summary": "PaperCut NG/MF contains an insufficient granularity of access control vulnerability in an external API that allows an authenticated nonprivileged attacker to modify restricted configuration and security settings. Added to CISA KEV on Dec 30, 2026 with federal due date Jan 13, 2027.",
-      "caveat": "Auto-ingested from the official CISA KEV JSON feed. Verify CVSS score, affected/fixed versions, and vendor IOCs against primary advisories.",
-      "sources": [
-        {
-          "label": "CISA KEV Catalog — CVE-2026-160616 (Added Dec 30, 2026)",
-          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        },
-        {
-          "label": "NVD — CVE-2026-160616 Detail",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160616"
-        },
-        {
-          "label": "Vendor / Reference Advisory — CVE-2026-160616",
-          "url": "https://www.papercut.com/kb/Main/security-bulletin-dec-2026/"
-        }
-      ],
-      "iocs": [
-        {
-          "value": "PaperCut PaperCut NG/MF asset exposure inventory",
-          "type": "Cloud",
-          "provenance": "Hunting",
-          "note": "Recommended check: identify internet-facing or unpatched assets matching this KEV entry",
-          "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        }
-      ],
-      "steps": [
-        {
-          "id": "cve2026160616-1",
-          "text": "Inventory all PaperCut PaperCut NG/MF instances and prioritize internet-facing or critical systems.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160616-2",
-          "text": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160616-3",
-          "text": "Review NVD and vendor advisories to verify CVSS score, affected builds, and confirm fixed release (CVE-2026-160616).",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160616-4",
-          "text": "Hunt logs and endpoint/network telemetry for pre-patch exploitation indicators targeting PaperCut NG/MF.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160616-5",
-          "text": "Require explicit human approval before SOAR host isolation, firewall blocking, IAM/key revocation, or workload termination.",
+          "id": "pc5",
+          "text": "Require explicit human approval before SOAR print-server isolation, firewall blocking, or service account/credential rotation.",
           "guardrail": true
         }
       ]
     },
     {
       "id": "CVE-2026-149566",
-      "title": "Broadcom VMware vCenter — Broadcom VMware vCenter OS Command Injection Vulnerability",
-      "vendor": "Broadcom / VMware vCenter",
+      "title": "Broadcom VMware vCenter OS Command Injection (VMSA-2026-0012.1)",
+      "vendor": "Broadcom / VMware vCenter Server",
       "type": "CVE",
       "severity": "High",
-      "cvss": "KEV Active (verify NVD score)",
+      "cvss": "7.2 (CVSS 3.1, VMware CNA)",
       "kev": true,
       "defaultStatus": "Open",
-      "disclosed": "KEV Added Dec 30, 2026",
-      "fixedIn": "Vendor patch (KEV due Jan 2, 2027)",
-      "cwe": "CWE-78",
+      "disclosed": "Dec 17, 2026 (KEV Dec 30)",
+      "fixedIn": "9.1.2.0100 / 9.0.2.0400 / 8.0 U3n",
+      "cwe": "CWE-78 (OS Command Injection)",
       "categories": [
-        "Initial Access — Known Exploited Vulnerability",
-        "Active Exploitation — CISA KEV Catalog"
+        "Execution — Sendmail Workflow OS Command Injection",
+        "Privilege Escalation — vCenter Admin to Host OS"
       ],
-      "summary": "Broadcom VMware vCenter contains an OS command injection vulnerability in the sendmail workflow that allows an authenticated attacker with administrative privileges and network access to execute arbitrary commands on vCenter. Added to CISA KEV on Dec 30, 2026 with federal due date Jan 2, 2027.",
-      "caveat": "Auto-ingested from the official CISA KEV JSON feed. Verify CVSS score, affected/fixed versions, and vendor IOCs against primary advisories.",
+      "summary": "OS command injection vulnerability in VMware vCenter's sendmail workflow allowing an attacker with network access and administrator privileges to execute arbitrary commands on the vCenter Server (CVSS 3.1 7.2, PR:H). Broadcom disclosed it Dec 17 without citing wild exploitation, but CISA added it to KEV on Dec 30, 2026 (BOD 26-04 due Jan 2, 2027; forensics triage required). Third exploited vCenter flaw in two months after CVE-2026-123890 and CVE-2026-123903.",
+      "caveat": "8.0 U3m and 9.1.2 are NOT sufficient — upgrade to 8.0 U3n, 9.0.2.0400, or 9.1.2.0100 (presume 7.0 and older affected). No vendor workaround exists. Note prior unpatched auth bypasses CVE-2026-123890 / CVE-2026-123903 can supply the required admin access.",
       "sources": [
         {
-          "label": "CISA KEV Catalog — CVE-2026-149566 (Added Dec 30, 2026)",
-          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+          "label": "CISA Alert — Eight KEVs Added (Dec 30, 2026)",
+          "url": "https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog"
         },
         {
-          "label": "NVD — CVE-2026-149566 Detail",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-149566"
+          "label": "SecurityWeek — Third VMware vCenter Flaw Exploited (Dec 31, 2026)",
+          "url": "https://www.securityweek.com/third-vmware-vcenter-flaw-flagged-as-exploited-in-two-months/"
         },
         {
-          "label": "Vendor / Reference Advisory — CVE-2026-149566",
-          "url": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937"
+          "label": "Tuskira — CVE-2026-149566 Advisory (Dec 30, 2026)",
+          "url": "https://www.tuskira.ai/advisories/cve-2026-149566"
         }
       ],
       "iocs": [
         {
-          "value": "Broadcom VMware vCenter asset exposure inventory",
+          "value": "Unrecognized/shared vCenter admin accounts & sign-ins",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "CISA BOD 26-04 forensics triage check (PR:H prerequisite)",
+          "sourceUrl": "https://www.tuskira.ai/advisories/cve-2026-149566"
+        },
+        {
+          "value": "vCenter builds < 9.1.2.0100 / 9.0.2.0400 / 8.0 U3n",
           "type": "Cloud",
           "provenance": "Hunting",
-          "note": "Recommended check: identify internet-facing or unpatched assets matching this KEV entry",
-          "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+          "note": "8.0 U3m & 9.1.2 remain vulnerable; presume 7.0 and older affected",
+          "sourceUrl": "https://www.tuskira.ai/advisories/cve-2026-149566"
         }
       ],
       "steps": [
         {
-          "id": "cve2026149566-1",
-          "text": "Inventory all Broadcom VMware vCenter instances and prioritize internet-facing or critical systems.",
+          "id": "vc1",
+          "text": "Inventory all VMware vCenter Server, Cloud Foundation 5.x, and Telco Cloud instances and check exact build versions (8.0 U3m and 9.1.2 are NOT fixed).",
           "guardrail": false
         },
         {
-          "id": "cve2026149566-2",
-          "text": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+          "id": "vc2",
+          "text": "Upgrade to vCenter 9.1.2.0100, 9.0.2.0400, or 8.0 U3n per Broadcom VMSA-2026-0012.1 (target Jan 2, 2027 per CISA KEV); confirm prior CVE-2026-123890 / CVE-2026-123903 fixes are installed.",
           "guardrail": false
         },
         {
-          "id": "cve2026149566-3",
-          "text": "Review NVD and vendor advisories to verify CVSS score, affected builds, and confirm fixed release (CVE-2026-149566).",
+          "id": "vc3",
+          "text": "No workaround exists: restrict network access to vCenter management interfaces strictly to trusted admin subnets/VPN and prune unnecessary admin privileges.",
           "guardrail": false
         },
         {
-          "id": "cve2026149566-4",
-          "text": "Hunt logs and endpoint/network telemetry for pre-patch exploitation indicators targeting VMware vCenter.",
+          "id": "vc4",
+          "text": "Perform pre-patch forensics triage: audit vCenter administrator accounts, shared/stale accounts, recent admin sign-ins, and sendmail workflow execution logs.",
           "guardrail": false
         },
         {
-          "id": "cve2026149566-5",
-          "text": "Require explicit human approval before SOAR host isolation, firewall blocking, IAM/key revocation, or workload termination.",
-          "guardrail": true
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-13403",
-      "title": "Trellix Trellix HX Console — Trellix HX Console Server-Side Request Forgery Vulnerability",
-      "vendor": "Trellix / Trellix HX Console",
-      "type": "CVE",
-      "severity": "High",
-      "cvss": "KEV Active (verify NVD score)",
-      "kev": true,
-      "defaultStatus": "Open",
-      "disclosed": "KEV Added Dec 30, 2026",
-      "fixedIn": "Vendor patch (KEV due Jan 2, 2027)",
-      "cwe": "CWE-918",
-      "categories": [
-        "Initial Access — Known Exploited Vulnerability",
-        "Active Exploitation — CISA KEV Catalog"
-      ],
-      "summary": "Trellix HX Console contains a server-side request forgery vulnerability in an unauthenticated PDF generation endpoint. An unauthenticated remote attacker can supply an arbitrary code query parameter that causes server-side requests and permits arbitrary command execution. This vulnerability can be chained with CVE-2026-107101 and CVE-2026-107105. Added to CISA KEV on Dec 30, 2026 with federal due date Jan 2, 2027.",
-      "caveat": "Auto-ingested from the official CISA KEV JSON feed. Verify CVSS score, affected/fixed versions, and vendor IOCs against primary advisories.",
-      "sources": [
-        {
-          "label": "CISA KEV Catalog — CVE-2026-13403 (Added Dec 30, 2026)",
-          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        },
-        {
-          "label": "NVD — CVE-2026-13403 Detail",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-13403"
-        },
-        {
-          "label": "Vendor / Reference Advisory — CVE-2026-13403",
-          "url": "https://www.trellix.com/trust/security-update-for-trellix-hx-appliances/"
-        }
-      ],
-      "iocs": [
-        {
-          "value": "Trellix Trellix HX Console asset exposure inventory",
-          "type": "Cloud",
-          "provenance": "Hunting",
-          "note": "Recommended check: identify internet-facing or unpatched assets matching this KEV entry",
-          "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        }
-      ],
-      "steps": [
-        {
-          "id": "cve202613403-1",
-          "text": "Inventory all Trellix Trellix HX Console instances and prioritize internet-facing or critical systems.",
-          "guardrail": false
-        },
-        {
-          "id": "cve202613403-2",
-          "text": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
-          "guardrail": false
-        },
-        {
-          "id": "cve202613403-3",
-          "text": "Review NVD and vendor advisories to verify CVSS score, affected builds, and confirm fixed release (CVE-2026-13403).",
-          "guardrail": false
-        },
-        {
-          "id": "cve202613403-4",
-          "text": "Hunt logs and endpoint/network telemetry for pre-patch exploitation indicators targeting Trellix HX Console.",
-          "guardrail": false
-        },
-        {
-          "id": "cve202613403-5",
-          "text": "Require explicit human approval before SOAR host isolation, firewall blocking, IAM/key revocation, or workload termination.",
-          "guardrail": true
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-107105",
-      "title": "Trellix Trellix HX Console — Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability",
-      "vendor": "Trellix / Trellix HX Console",
-      "type": "CVE",
-      "severity": "High",
-      "cvss": "KEV Active (verify NVD score)",
-      "kev": true,
-      "defaultStatus": "Open",
-      "disclosed": "KEV Added Dec 30, 2026",
-      "fixedIn": "Vendor patch (KEV due Jan 2, 2027)",
-      "cwe": "CWE-288",
-      "categories": [
-        "Initial Access — Known Exploited Vulnerability",
-        "Active Exploitation — CISA KEV Catalog"
-      ],
-      "summary": "Trellix HX Console contains an authentication bypass using an alternate path or channel vulnerability. An unauthenticated remote attacker with network access to an affected HX Console may send specially crafted data to bypass application authorization controls and upload arbitrary files to the security-content update directory. This vulnerability can be chained with CVE-2026-107101 and CVE-2026-13403. Added to CISA KEV on Dec 30, 2026 with federal due date Jan 2, 2027.",
-      "caveat": "Auto-ingested from the official CISA KEV JSON feed. Verify CVSS score, affected/fixed versions, and vendor IOCs against primary advisories.",
-      "sources": [
-        {
-          "label": "CISA KEV Catalog — CVE-2026-107105 (Added Dec 30, 2026)",
-          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        },
-        {
-          "label": "NVD — CVE-2026-107105 Detail",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107105"
-        },
-        {
-          "label": "Vendor / Reference Advisory — CVE-2026-107105",
-          "url": "https://www.trellix.com/trust/information-security/security-advisory/"
-        }
-      ],
-      "iocs": [
-        {
-          "value": "Trellix Trellix HX Console asset exposure inventory",
-          "type": "Cloud",
-          "provenance": "Hunting",
-          "note": "Recommended check: identify internet-facing or unpatched assets matching this KEV entry",
-          "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        }
-      ],
-      "steps": [
-        {
-          "id": "cve2026107105-1",
-          "text": "Inventory all Trellix Trellix HX Console instances and prioritize internet-facing or critical systems.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107105-2",
-          "text": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107105-3",
-          "text": "Review NVD and vendor advisories to verify CVSS score, affected builds, and confirm fixed release (CVE-2026-107105).",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107105-4",
-          "text": "Hunt logs and endpoint/network telemetry for pre-patch exploitation indicators targeting Trellix HX Console.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107105-5",
-          "text": "Require explicit human approval before SOAR host isolation, firewall blocking, IAM/key revocation, or workload termination.",
-          "guardrail": true
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-107101",
-      "title": "Trellix Trellix HX Console — Trellix HX Console Authentication Bypass by Spoofing Vulnerability",
-      "vendor": "Trellix / Trellix HX Console",
-      "type": "CVE",
-      "severity": "High",
-      "cvss": "KEV Active (verify NVD score)",
-      "kev": true,
-      "defaultStatus": "Open",
-      "disclosed": "KEV Added Dec 30, 2026",
-      "fixedIn": "Vendor patch (KEV due Jan 2, 2027)",
-      "cwe": "CWE-290",
-      "categories": [
-        "Initial Access — Known Exploited Vulnerability",
-        "Active Exploitation — CISA KEV Catalog"
-      ],
-      "summary": "Trellix HX Console contains an authentication bypass by spoofing vulnerability caused by improper Host header validation. An unauthenticated remote attacker can inject a crafted Host header to bypass authentication and gain access to protected information. This vulnerability can be chained with CVE-2026-107105 and CVE-2026-13403. Added to CISA KEV on Dec 30, 2026 with federal due date Jan 2, 2027.",
-      "caveat": "Auto-ingested from the official CISA KEV JSON feed. Verify CVSS score, affected/fixed versions, and vendor IOCs against primary advisories.",
-      "sources": [
-        {
-          "label": "CISA KEV Catalog — CVE-2026-107101 (Added Dec 30, 2026)",
-          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        },
-        {
-          "label": "NVD — CVE-2026-107101 Detail",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107101"
-        },
-        {
-          "label": "Vendor / Reference Advisory — CVE-2026-107101",
-          "url": "https://www.trellix.com/trust/security-update-for-trellix-hx-appliances/"
-        }
-      ],
-      "iocs": [
-        {
-          "value": "Trellix Trellix HX Console asset exposure inventory",
-          "type": "Cloud",
-          "provenance": "Hunting",
-          "note": "Recommended check: identify internet-facing or unpatched assets matching this KEV entry",
-          "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        }
-      ],
-      "steps": [
-        {
-          "id": "cve2026107101-1",
-          "text": "Inventory all Trellix Trellix HX Console instances and prioritize internet-facing or critical systems.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107101-2",
-          "text": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107101-3",
-          "text": "Review NVD and vendor advisories to verify CVSS score, affected builds, and confirm fixed release (CVE-2026-107101).",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107101-4",
-          "text": "Hunt logs and endpoint/network telemetry for pre-patch exploitation indicators targeting Trellix HX Console.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107101-5",
-          "text": "Require explicit human approval before SOAR host isolation, firewall blocking, IAM/key revocation, or workload termination.",
+          "id": "vc5",
+          "text": "Require explicit human approval before SOAR vCenter isolation, admin account disablement, or firewall rule changes affecting hypervisor management.",
           "guardrail": true
         }
       ]
@@ -650,7 +356,7 @@
       ],
       "iocs": [
         {
-          "value": "w3wp.exe spawning cmd.exe / powershell.exe / whoami / certutil",
+          "value": "w3wp[.]exe spawning cmd[.]exe / powershell[.]exe / whoami / certutil",
           "type": "Process",
           "provenance": "Hunting",
           "note": "Primary post-exploitation behavior observed in NemesIIS intrusions",
@@ -696,7 +402,7 @@
         },
         {
           "id": "nm4",
-          "text": "Inspect pre-patch servers for unfamiliar .aspx files, w3wp.exe spawning shells/certutil, and suspicious machineKey access; rotate ASP.NET machine keys and run Microsoft's Exchange Auth Cert/key reset if exposed.",
+          "text": "Inspect pre-patch servers for unfamiliar .aspx files, w3wp[.]exe spawning shells/certutil, and suspicious machineKey access; rotate ASP.NET machine keys and run Microsoft's Exchange Auth Cert/key reset if exposed.",
           "guardrail": false
         },
         {
@@ -2078,7 +1784,7 @@
           "value": "527b66e91b4b7d382fadffc6127e07b0c0543ef1c2d18ac0f16dfde9da8934d5",
           "type": "Process",
           "provenance": "Hunting",
-          "note": "SHA-256 AdaptixC2 msdtc.exe (StopARTEX Supporting)",
+          "note": "SHA-256 AdaptixC2 msdtc[.]exe (StopARTEX Supporting)",
           "sourceUrl": "https://stopartex.com/iocs"
         },
         {
