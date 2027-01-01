@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "snapshotDate": "2027-01-01",
   "snapshotLabel": "Jan 1, 2027",
-  "sourceNotes": "Curated OSINT snapshot updated Jan 1, 2027 with CISA's Dec 31 KEV addition CVE-2026-160777 (HaloPSA Halo2Shell, with reported ARTEX/AOF scanning), Dec 31 Datadog Partner Network breach rotation check, Virginia EO 27 state cyber emergency advisory, CISA's Dec 30 8-CVE KEV batch, and StopARTEX intelligence, plus automated CISA KEV and RSS news updates via GitHub Actions. Confirmed advisory IOCs are separated from hunting indicators.",
+  "sourceNotes": "Site started Dec 30, 2026 — built to track AI-assisted vulnerability detection and attacks. Curated OSINT snapshot updated Jan 1, 2027 with Lithuania E-Government Gateway breach, Plaud AI cloud breach, CISA's Dec 31 KEV addition CVE-2026-160777 (HaloPSA Halo2Shell), Dec 31 Datadog Partner Network breach rotation check, Virginia EO 27 state cyber emergency advisory, CISA's Dec 30 8-CVE KEV batch, and StopARTEX intelligence, plus automated CISA KEV and RSS news updates via GitHub Actions. Confirmed advisory IOCs are separated from hunting indicators.",
   "kevContext": {
     "cisaKev2026MidDec": 366,
     "cisaKevSource": "https://blogs.cisco.com/security/the-exploitation-gap-is-widening"
@@ -54,6 +54,138 @@
   ],
   "items": [
     {
+      "id": "LT-EGOV-AI-2026",
+      "title": "Lithuania E-Government Gateway Breach — Suspected AI-Assisted Attack (Dec 31, 2026)",
+      "vendor": "Lithuania VSSA / VIISP (E-Government Gateway)",
+      "type": "Advisory",
+      "severity": "High",
+      "cvss": "Nation-Scale Breach (No CVE)",
+      "kev": false,
+      "defaultStatus": "Monitoring",
+      "disclosed": "Dec 31, 2026 – Jan 1, 2027",
+      "fixedIn": "Intruder blocked Dec 31; software updates & firewall rules deployed",
+      "cwe": "Inter-Agency Trust Channel Abuse / AI-Accelerated Extraction",
+      "categories": [
+        "Initial Access — Compromised Agency Trust Channel (Geological Survey)",
+        "Exfiltration — Automated AI-Speed Extraction (≤ 30 min, 2.9M Users)",
+        "Post-Breach Risk — Targeted Social Engineering & Identity Abuse"
+      ],
+      "summary": "On Dec 31, 2026, attackers breached the Lithuanian Geological Survey network and traversed existing inter-agency data-exchange channels into the State Information Resources Interoperability Platform (VIISP / E-Government Gateway). Working with the National Cyber Security Center (NKSC), Lithuania's State Digital Solutions Agency (VSSA) confirmed data on 2.9 million user accounts (individuals and legal entities; Lithuania has ~2.8M residents and ~230,000 legal entities) was taken in at most 30 minutes — including names, dates of birth, personal codes (national IDs), and legal entity names/registration codes, plus potentially bank account numbers, phone numbers, and emails where added. Unusually large requests also hit the Migration Information System (MIGRIS), potentially exposing some foreigners' identifiers. Investigators suspect automated AI tools drove the rapid command generation and extraction. Prime Minister Mindaugas Sinkevičius convened the National Security Commission for Saturday.",
+      "caveat": "No specific CVE, confirmed attacker IPs, or threat-actor attribution have been published as of Jan 1, 2027. VSSA states the stolen data alone is insufficient to log into online banking or e-government accounts, and 2.9M user accounts does not equate to 2.9M distinct individuals.",
+      "sources": [
+        {
+          "label": "Cybernews — Lithuania E-Government Gateway Breach & Security Meeting (Jan 1, 2027)",
+          "url": "https://cybernews.com/security/lithuania-e-government-hack-security-meeting/"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "High-speed automated API/gateway extraction bursts completing full dataset sweeps in under 30 minutes",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "No public attacker IPs published — monitor inter-agency data-exchange channels for velocity anomalies",
+          "sourceUrl": "https://cybernews.com/security/lithuania-e-government-hack-security-meeting/"
+        },
+        {
+          "value": "Impersonation or vishing/phishing lures using accurate names, DOBs, national IDs, or entity codes",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "VSSA warned exposed personal details increase risk of bank, tax-agency, and police impersonation scams",
+          "sourceUrl": "https://cybernews.com/security/lithuania-e-government-hack-security-meeting/"
+        }
+      ],
+      "steps": [
+        {
+          "id": "lt1",
+          "text": "Audit inter-agency and B2B data-exchange trust channels (API gateways, SSO bridges, service-to-service links) to enforce least privilege, strict rate limits, and egress scoping.",
+          "guardrail": false
+        },
+        {
+          "id": "lt2",
+          "text": "Tune SIEM/WAF detections for AI-speed extraction bursts — flag authorized accounts issuing sudden high-volume record pulls across identity or citizen/customer registries.",
+          "guardrail": false
+        },
+        {
+          "id": "lt3",
+          "text": "Strengthen SSO and high-risk portal verification against credential stuffing and social-engineering recovery attacks leveraging accurate PII (name, DOB, ID numbers).",
+          "guardrail": false
+        },
+        {
+          "id": "lt4",
+          "text": "Alert fraud, helpdesk, and user-facing teams to distrust unsolicited calls, emails, or SMS messages containing verified personal details; require explicit human approval before disabling federated trust links or locking production SSO gateways.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "PLAUD-AI-CLOUD-2026",
+      "title": "Plaud AI Recorder Cloud Breach — Shadow-AI & Transcript Exposure Check",
+      "vendor": "Plaud (AI Voice Recorders / AWS Cloud Storage)",
+      "type": "Advisory",
+      "severity": "High",
+      "cvss": "Cloud Data Breach (No CVE)",
+      "kev": false,
+      "defaultStatus": "Open",
+      "disclosed": "Dec 31, 2026 (Detected Dec 15, 2026)",
+      "fixedIn": "Unauthorized AWS storage access remediated; staged user emails underway",
+      "cwe": "Cloud Storage Unauthorized Access / Shadow-AI Data Exposure",
+      "categories": [
+        "Data Exposure — Voice Recordings, Transcripts & AI Summaries",
+        "Shadow AI — Unmanaged Third-Party Hardware & Cloud Sync Risk",
+        "Compliance — Third-Party / Non-Consenting Participant Exposure"
+      ],
+      "summary": "Plaud (maker of card-sized AI voice recorders with 3M+ users) disclosed on Dec 31, 2026 that an intruder accessed a limited portion of its AWS cloud storage — detected Dec 15 — reaching certain customer recordings, transcriptions, and AI summaries across a subset of workspaces. Plaud stated the unauthorized access has been remediated, law enforcement and independent experts were engaged, and no evidence of misuse has been found to date. Affected users are being notified by email in stages (with 90 days of free membership offered), though file-specific exposure lists are not yet available in-app. The incident underscores shadow-AI risk for enterprises, legal teams, healthcare providers, and third parties recorded without explicit accounts or consent.",
+      "caveat": "Plaud has not disclosed the total number of affected users, the initial intrusion vector, or any technical IOCs (IPs/hashes) as of Jan 1, 2027. Note that two-step verification on Plaud accounts is optional and must be enabled manually; Plaud's notice references 'increasingly common AI-driven attacks' without confirming AI caused this specific breach.",
+      "sources": [
+        {
+          "label": "Plaud Official Security Notice — Cybersecurity Incident (Dec 31, 2026)",
+          "url": "https://security.plaud.ai/notice"
+        },
+        {
+          "label": "The Next Web — Plaud Breach: Recordings, Transcripts & AI Summaries Accessed (Jan 1, 2027)",
+          "url": "https://thenextweb.com/news/plaud-breach-recordings-transcripts-ai-summaries-accessed"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "Unapproved Plaud Cloud Sync usage or corporate email sign-ups on unmanaged AI-recorder apps",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Check CASB/SaaS discovery and email gateways for Plaud notifications or personal/team workspace registrations",
+          "sourceUrl": "https://security.plaud.ai/notice"
+        },
+        {
+          "value": "Phishing lures requesting Plaud passwords or verification codes under fake breach-file lookup links",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "Plaud states it never asks for passwords or login codes; verify notifications directly via security.plaud.ai/notice",
+          "sourceUrl": "https://thenextweb.com/news/plaud-breach-recordings-transcripts-ai-summaries-accessed"
+        }
+      ],
+      "steps": [
+        {
+          "id": "pl1",
+          "text": "Inventory corporate and BYOD usage of Plaud and other shadow-AI voice recorders / meeting-note SaaS apps (including Cloud Sync status and Team workspaces) via CASB, MDM, and expense records.",
+          "guardrail": false
+        },
+        {
+          "id": "pl2",
+          "text": "Search corporate email for staged Plaud breach notifications (sent Dec 31 onward) and assess whether legal, HR, healthcare, client, or credential-bearing meetings were recorded.",
+          "guardrail": false
+        },
+        {
+          "id": "pl3",
+          "text": "Update DLP and acceptable-use policies covering AI recorders, cloud transcription sync, and recording-consent requirements for non-user participants; enforce MFA on approved workspaces.",
+          "guardrail": false
+        },
+        {
+          "id": "pl4",
+          "text": "Rotate any passwords, API keys, or sensitive codes spoken aloud in potentially exposed recordings, and require explicit human approval before revoking enterprise SaaS integrations or wiping/quarantining employee devices.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-160777",
       "title": "HaloPSA Zero-Day Auth Bypass / SQL Execution — Halo2Shell (+ CVE-2026-160778)",
       "vendor": "Halo Service Solutions (HaloPSA / HaloITSM / HaloCRM)",
@@ -92,6 +224,14 @@
         {
           "label": "CSA Research Note — Halo2Shell Analysis (Dec 29, 2026)",
           "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-halopsa-halo2shell-rce-20261229-csa-styled/"
+        },
+        {
+          "label": "detections.ai — Halo2Shell Unauthenticated SYSTEM Exploit Report (Intel Exchange)",
+          "url": "https://detections.ai/intel-exchange/01a2bd38-452f-746a-a24c-b943f0e370bb"
+        },
+        {
+          "label": "detections.ai — HaloPSA Renderer / Attachment Storage Code Execution (KQL)",
+          "url": "https://detections.ai/detections/01a2c11e-a8a4-75a9-8f13-ff756eb21d28"
         }
       ],
       "iocs": [
@@ -149,6 +289,20 @@
           "id": "hp5",
           "text": "If you rely on an MSP running self-hosted Halo, verify their hosted-vs-self-hosted status, installed build, and completion of Halo's Dec 28 compromise checks.",
           "guardrail": false
+        }
+      ],
+      "detections": [
+        {
+          "provider": "detections.ai",
+          "title": "detections.ai — Halo2Shell Unauthenticated SYSTEM Exploit Report (Intel Exchange)",
+          "url": "https://detections.ai/intel-exchange/01a2bd38-452f-746a-a24c-b943f0e370bb",
+          "access": "public-metadata"
+        },
+        {
+          "provider": "detections.ai",
+          "title": "detections.ai — HaloPSA Renderer / Attachment Storage Code Execution (KQL)",
+          "url": "https://detections.ai/detections/01a2c11e-a8a4-75a9-8f13-ff756eb21d28",
+          "access": "public-metadata"
         }
       ]
     },
@@ -448,6 +602,10 @@
         {
           "label": "EXEO — CVE-2026-160618 Advisory (Dec 30, 2026)",
           "url": "https://exeo.net/en/threat-intelligence/actively-exploited-path-traversal-vulnerability-in-papercut-mf-cve-2026-160618/"
+        },
+        {
+          "label": "detections.ai — Related PaperCut (CVE-2026-81578/82078 Post-Exploitation Hunt)",
+          "url": "https://detections.ai/detections/01a099eb-a8ca-75ee-b985-ccfb54f2067d"
         }
       ],
       "iocs": [
@@ -499,6 +657,14 @@
           "text": "Require explicit human approval before SOAR print-server isolation, firewall blocking, or service account/credential rotation.",
           "guardrail": true
         }
+      ],
+      "detections": [
+        {
+          "provider": "detections.ai",
+          "title": "detections.ai — Related PaperCut (CVE-2026-81578/82078 Post-Exploitation Hunt)",
+          "url": "https://detections.ai/detections/01a099eb-a8ca-75ee-b985-ccfb54f2067d",
+          "access": "public-metadata"
+        }
       ]
     },
     {
@@ -531,6 +697,10 @@
         {
           "label": "Tuskira — CVE-2026-149566 Advisory (Dec 30, 2026)",
           "url": "https://www.tuskira.ai/advisories/cve-2026-149566"
+        },
+        {
+          "label": "detections.ai — Related vCenter (CVE-2026-123903 vmdir PoC Tooling Hunt, KQL)",
+          "url": "https://detections.ai/detections/01a27f13-e878-72db-bcbd-5caf195b35f8"
         }
       ],
       "iocs": [
@@ -575,6 +745,14 @@
           "text": "Require explicit human approval before SOAR vCenter isolation, admin account disablement, or firewall rule changes affecting hypervisor management.",
           "guardrail": true
         }
+      ],
+      "detections": [
+        {
+          "provider": "detections.ai",
+          "title": "detections.ai — Related vCenter (CVE-2026-123903 vmdir PoC Tooling Hunt, KQL)",
+          "url": "https://detections.ai/detections/01a27f13-e878-72db-bcbd-5caf195b35f8",
+          "access": "public-metadata"
+        }
       ]
     },
     {
@@ -616,6 +794,14 @@
         {
           "label": "StopARTEX — ARTEX-Linked IIS/ASP.NET Guidance",
           "url": "https://stopartex.com/what-to-do"
+        },
+        {
+          "label": "detections.ai — Mass Exploitation of NemesIIS (Intel Exchange, 15+ Rules)",
+          "url": "https://detections.ai/intel-exchange/01a25dea-9b3f-7229-8ee9-8400a3532f43"
+        },
+        {
+          "label": "detections.ai — NemesIIS w3wp[.]exe Directly Spawning whoami[.]exe / hostname[.]exe",
+          "url": "https://detections.ai/detections/01a25f06-3f33-7470-8c6c-bb5c67b9bd5a"
         }
       ],
       "iocs": [
@@ -673,6 +859,20 @@
           "id": "nm5",
           "text": "Require explicit human approval before SOAR host isolation, production Exchange/IIS shutdowns, firewall blocking, or key/certificate rotation.",
           "guardrail": true
+        }
+      ],
+      "detections": [
+        {
+          "provider": "detections.ai",
+          "title": "detections.ai — Mass Exploitation of NemesIIS (Intel Exchange, 15+ Rules)",
+          "url": "https://detections.ai/intel-exchange/01a25dea-9b3f-7229-8ee9-8400a3532f43",
+          "access": "public-metadata"
+        },
+        {
+          "provider": "detections.ai",
+          "title": "detections.ai — NemesIIS w3wp[.]exe Directly Spawning whoami[.]exe / hostname[.]exe",
+          "url": "https://detections.ai/detections/01a25f06-3f33-7470-8c6c-bb5c67b9bd5a",
+          "access": "public-metadata"
         }
       ]
     },
@@ -783,6 +983,18 @@
         {
           "label": "Cyber Security News — Google Cloud & Node.js 26 Exposure (Dec 22, 2026)",
           "url": "https://cybersecuritynews.com/critical-node-js-flaw-crash-google-cloud-apps/"
+        },
+        {
+          "label": "detections.ai — Critical JSON.parse Memory Corruption in Node.js 26 (Intel Exchange)",
+          "url": "https://detections.ai/intel-exchange/01a2c25e-dbfa-70da-b7b0-b7c99accbbab"
+        },
+        {
+          "label": "detections.ai — Node.js 26 JSON.parse() Vulnerable Hosts & Post-Exploitation (KQL)",
+          "url": "https://detections.ai/detections/01a28834-bc28-7088-afde-543477201e86"
+        },
+        {
+          "label": "detections.ai — Node.js Vulnerable Software Version Inventory (KQL)",
+          "url": "https://detections.ai/detections/01a28805-1083-7238-a2c2-0039d3f4628d"
         }
       ],
       "iocs": [
@@ -861,6 +1073,26 @@
           "id": "n5",
           "text": "Require human SOC approval before triggering SOAR host isolation, container/workload termination, or firewall blocking on flagged Node.js hosts.",
           "guardrail": true
+        }
+      ],
+      "detections": [
+        {
+          "provider": "detections.ai",
+          "title": "detections.ai — Critical JSON.parse Memory Corruption in Node.js 26 (Intel Exchange)",
+          "url": "https://detections.ai/intel-exchange/01a2c25e-dbfa-70da-b7b0-b7c99accbbab",
+          "access": "public-metadata"
+        },
+        {
+          "provider": "detections.ai",
+          "title": "detections.ai — Node.js 26 JSON.parse() Vulnerable Hosts & Post-Exploitation (KQL)",
+          "url": "https://detections.ai/detections/01a28834-bc28-7088-afde-543477201e86",
+          "access": "public-metadata"
+        },
+        {
+          "provider": "detections.ai",
+          "title": "detections.ai — Node.js Vulnerable Software Version Inventory (KQL)",
+          "url": "https://detections.ai/detections/01a28805-1083-7238-a2c2-0039d3f4628d",
+          "access": "public-metadata"
         }
       ]
     },
@@ -1435,6 +1667,14 @@
         {
           "label": "The Hacker News — Storm-3429 & Ivanti IP Update (Dec 22, 2026)",
           "url": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html"
+        },
+        {
+          "label": "detections.ai — Storm-3429 Exploits Ivanti ITSM Cloud DB (Intel Exchange, 9/10)",
+          "url": "https://detections.ai/intel-exchange/01a2a110-841f-711b-8ebc-d454e7f16aab"
+        },
+        {
+          "label": "detections.ai — Storm-3429 Service Principal Recon, Persistence & Reuse Lineage",
+          "url": "https://detections.ai/detections/01a2a472-a724-7446-8f82-ea13b2101f08"
         }
       ],
       "iocs": [
@@ -1682,6 +1922,20 @@
           "text": "Require human approval before disabling affected service principals (do NOT delete enterprise app first), revoking OAuth grants, or blocking IPs via firewall/SOAR.",
           "guardrail": true
         }
+      ],
+      "detections": [
+        {
+          "provider": "detections.ai",
+          "title": "detections.ai — Storm-3429 Exploits Ivanti ITSM Cloud DB (Intel Exchange, 9/10)",
+          "url": "https://detections.ai/intel-exchange/01a2a110-841f-711b-8ebc-d454e7f16aab",
+          "access": "public-metadata"
+        },
+        {
+          "provider": "detections.ai",
+          "title": "detections.ai — Storm-3429 Service Principal Recon, Persistence & Reuse Lineage",
+          "url": "https://detections.ai/detections/01a2a472-a724-7446-8f82-ea13b2101f08",
+          "access": "public-metadata"
+        }
       ]
     },
     {
@@ -1715,6 +1969,14 @@
         {
           "label": "Cisco Security Blog — The Exploitation Gap Is Widening (Dec 22, 2026)",
           "url": "https://blogs.cisco.com/security/the-exploitation-gap-is-widening"
+        },
+        {
+          "label": "detections.ai — ARTEX LLM-Driven Offensive Framework (Intel Exchange, 15+ Rules)",
+          "url": "https://detections.ai/intel-exchange/01a1e4f5-4281-7251-b062-283552adb6ac"
+        },
+        {
+          "label": "detections.ai — ARTEX-like Incremental Probe Artifacts (Jan 1, 2027)",
+          "url": "https://detections.ai/detections/01a2cf05-72b6-755d-a579-91904084f022"
         }
       ],
       "iocs": [
@@ -1780,6 +2042,20 @@
           "text": "Pre-approve reversible containment playbooks while keeping explicit human sign-off before destructive host wipes, permanent account deletion, or broad firewall blocks.",
           "guardrail": true
         }
+      ],
+      "detections": [
+        {
+          "provider": "detections.ai",
+          "title": "detections.ai — ARTEX LLM-Driven Offensive Framework (Intel Exchange, 15+ Rules)",
+          "url": "https://detections.ai/intel-exchange/01a1e4f5-4281-7251-b062-283552adb6ac",
+          "access": "public-metadata"
+        },
+        {
+          "provider": "detections.ai",
+          "title": "detections.ai — ARTEX-like Incremental Probe Artifacts (Jan 1, 2027)",
+          "url": "https://detections.ai/detections/01a2cf05-72b6-755d-a579-91904084f022",
+          "access": "public-metadata"
+        }
       ]
     },
     {
@@ -1809,6 +2085,10 @@
         {
           "label": "Microsoft Security Blog — ARTEX Defense Workflow (Dec 21, 2026)",
           "url": "https://www.microsoft.com/en-us/security/blog/2026/12/21/meeting-the-pace-of-ai-powered-attacks-new-agentic-defenses-against-artex/"
+        },
+        {
+          "label": "detections.ai — ARTEX Analysis of LLM-Driven Autonomous Penetration Framework",
+          "url": "https://detections.ai/intel-exchange/01a1be75-6c9c-767e-8d9c-98238475bc6e"
         }
       ],
       "iocs": [
@@ -1887,6 +2167,14 @@
           "id": "l5",
           "text": "Keep explicit human approval gates enabled in SOAR before host isolation, firewall blocking, IAM disablement/key revocation, OAuth removal, or workload termination.",
           "guardrail": true
+        }
+      ],
+      "detections": [
+        {
+          "provider": "detections.ai",
+          "title": "detections.ai — ARTEX Analysis of LLM-Driven Autonomous Penetration Framework",
+          "url": "https://detections.ai/intel-exchange/01a1be75-6c9c-767e-8d9c-98238475bc6e",
+          "access": "public-metadata"
         }
       ]
     },
@@ -2122,5 +2410,15 @@
         }
       ]
     }
-  ]
+  ],
+  "siteStarted": "2026-12-30",
+  "siteStartedLabel": "Dec 30, 2026",
+  "siteMission": "AI-assisted vulnerability detection and attacks",
+  "detectionsEnrichment": {
+    "provider": "detections.ai",
+    "updatedAt": "2027-01-01",
+    "accessNote": "Public Intel Exchange reports and rule metadata linked over HTTPS; full raw query bodies, translation, and API/MCP access require a free community account. No unauthenticated RSS/JSON feed found.",
+    "enrichedItemCount": 8,
+    "linksAdded": 14
+  }
 }
