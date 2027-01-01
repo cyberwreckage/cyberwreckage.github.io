@@ -41,12 +41,12 @@ def clean_text(value: object, max_len: int = 800) -> str:
 
 
 def safe_https_url(value: object) -> str:
-    """Allow only valid https:// or http:// URLs."""
+    """Allow only valid https:// URLs."""
     text = clean_text(value, 500)
     if not text:
         return ""
     parsed = urllib.parse.urlparse(text)
-    if parsed.scheme in ("https", "http") and parsed.netloc:
+    if parsed.scheme == "https" and parsed.netloc:
         return text
     return ""
 
