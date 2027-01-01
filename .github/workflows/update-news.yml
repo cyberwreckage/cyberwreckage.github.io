@@ -1,0 +1,47 @@
+name: Update Cybersecurity News Feed
+
+on:
+  schedule:
+    # Runs every 2 hours at :25 UTC
+    - cron: "25 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-news-feed
+  cancel-in-progress: false
+
+jobs:
+  update-news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - name: Fetch cybersecurity RSS/Atom feeds and update news.json
+        env:
+          NEWS_JSON_PATH: news.json
+        run: python3 scripts/update_news.py
+
+      - name: Validate news.json
+        run: python3 -m json.tool news.json > /dev/null
+
+      - name: Commit and push only if news.json changed
+        run: |
+          if git diff --quiet news.json; then
+            echo "No changes to news.json; skipping commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add news.json
+          git commit -m "chore(news): update news.json from RSS feeds [skip ci]"
+          git push
