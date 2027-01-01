@@ -2,12 +2,10 @@
   "schemaVersion": "1.0",
   "snapshotDate": "2027-01-01",
   "snapshotLabel": "Jan 1, 2027",
-  "sourceNotes": "Curated OSINT snapshot updated Jan 1, 2027 with Dec 31 Datadog Partner Network breach rotation check, Virginia EO 27 state cyber emergency advisory (5th state in Dec 2026), CISA's Dec 30, 2026 8-CVE KEV batch (Trellix HX, PaperCut NG/MF, VMware vCenter), and StopARTEX intelligence, plus automated daily CISA KEV additions via GitHub Actions (scripts/update_kev.py). Confirmed advisory IOCs are separated from hunting indicators.",
+  "sourceNotes": "Curated OSINT snapshot updated Jan 1, 2027 with CISA's Dec 31 KEV addition CVE-2026-160777 (HaloPSA Halo2Shell, with reported ARTEX/AOF scanning), Dec 31 Datadog Partner Network breach rotation check, Virginia EO 27 state cyber emergency advisory, CISA's Dec 30 8-CVE KEV batch, and StopARTEX intelligence, plus automated CISA KEV and RSS news updates via GitHub Actions. Confirmed advisory IOCs are separated from hunting indicators.",
   "kevContext": {
     "cisaKev2026MidDec": 366,
-    "cisaKevSource": "https://blogs.cisco.com/security/the-exploitation-gap-is-widening",
-    "catalogCount": 1883,
-    "lastKevSync": "2027-01-01T07:09:49.491570+00:00"
+    "cisaKevSource": "https://blogs.cisco.com/security/the-exploitation-gap-is-widening"
   },
   "slaTargetsMinutes": {
     "detect": 1,
@@ -57,415 +55,100 @@
   "items": [
     {
       "id": "CVE-2026-160777",
-      "title": "Halo Service Solutions HaloPSA — Halo Service Solutions HaloPSA Authentication Bypass Using an Alternate Path or Channel Vulnerability",
-      "vendor": "Halo Service Solutions / HaloPSA",
+      "title": "HaloPSA Zero-Day Auth Bypass / SQL Execution — Halo2Shell (+ CVE-2026-160778)",
+      "vendor": "Halo Service Solutions (HaloPSA / HaloITSM / HaloCRM)",
       "type": "CVE",
-      "severity": "High",
-      "cvss": "KEV Active (verify NVD score)",
+      "severity": "Critical",
+      "cvss": "9.8 v3.1 / 9.3 v4.0 (CVE-2026-160777); 8.1 v3.1 / 9.2 v4.0 (CVE-2026-160778)",
       "kev": true,
       "defaultStatus": "Open",
-      "disclosed": "KEV Added Dec 31, 2026",
-      "fixedIn": "Vendor patch (KEV due Jan 3, 2027)",
-      "cwe": "CWE-288",
+      "disclosed": "Dec 27–31, 2026",
+      "fixedIn": "2.250.115 (stable) / 2.264.9 (beta); hosted patched Dec 28, 2026",
+      "cwe": "CWE-288 (Authentication Bypass Using an Alternate Path or Channel)",
       "categories": [
-        "Initial Access — Known Exploited Vulnerability",
-        "Active Exploitation — CISA KEV Catalog"
+        "Initial Access — Unauthenticated /api/Tickets Slack-Import Bypass",
+        "Execution — Arbitrary SQL Login & Second-Stage Command Execution",
+        "AOF / ARTEX Scanning — Widespread Automated Platform Probing"
       ],
-      "summary": "Halo Service Solutions HaloPSA contains an authentication bypass using an alternate path or channel vulnerability in the /api/Tickets endpoint that allows an unauthenticated attacker to access trusted ticket-import functionality and execute attacker-controlled SQL operations as the HaloPSA database login. This can be used to create an Administrator API application, reset administrator passwords, and delete tickets. Added to CISA KEV on Dec 31, 2026 with federal due date Jan 3, 2027.",
-      "caveat": "Auto-ingested from the official CISA KEV JSON feed. Verify CVSS score, affected/fixed versions, and vendor IOCs against primary advisories.",
+      "summary": "Added to CISA KEV on Dec 31, 2026 (federal BOD 26-04 due date Jan 3, 2027). Unauthenticated attackers send Slack-import flags (_isimport and _importtype=slack) to /api/Tickets in HaloPSA (< 2.250.115 stable, 2.251.0 to < 2.264.9 beta), causing the request to be treated as a trusted import and allowing nested extra_actions with caller-defined sqllookup custom fields to execute arbitrary SQL as the HaloPSA database login — enabling creation of Administrator API applications, admin password resets, ticket deletion, and second-stage Windows command execution on self-hosted servers. Companion flaw CVE-2026-160778 targets /api/kbarticle/vote. Halo confirmed active exploitation on unpatched self-hosted instances, patched its hosted platform Dec 28 with no reported breach there, and reported widespread automated scanning using agentic offensive frameworks (AOFs) like ARTEX.",
+      "caveat": "CVE records name HaloPSA specifically, while Halo's self-hosted guidance applies to any self-hosted Halo server sharing the platform (treat HaloITSM and HaloCRM as affected). CVSS differs slightly by version (9.8 v3.1 vs 9.3 v4.0 from VulnCheck CNA). Patching alone does not evict an attacker who compromised an unpatched self-hosted server after Dec 28, 2026 08:00 UTC.",
       "sources": [
         {
-          "label": "CISA KEV Catalog — CVE-2026-160777 (Added Dec 31, 2026)",
-          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+          "label": "CISA Alert — KEV Addition CVE-2026-160777 (Dec 31, 2026)",
+          "url": "https://www.cisa.gov/news-events/alerts/2026/12/31/cisa-adds-one-known-exploited-vulnerability-catalog"
+        },
+        {
+          "label": "The Hacker News — HaloPSA KEV & ARTEX Scanning (Jan 1, 2027)",
+          "url": "https://thehackernews.com/2027/01/cisa-orders-federal-agencies-to-patch.html"
         },
         {
           "label": "NVD — CVE-2026-160777 Detail",
           "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160777"
         },
         {
-          "label": "Vendor / Reference Advisory — CVE-2026-160777",
-          "url": "https://status.haloservicesolutions.com/pages/incident/63ef45da7ee94905308a1a4a/6b318584f2a4d403d2308306"
+          "label": "CVE.org — CVE-2026-160777 (VulnCheck CNA)",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-160777"
+        },
+        {
+          "label": "CSA Research Note — Halo2Shell Analysis (Dec 29, 2026)",
+          "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-halopsa-halo2shell-rce-20261229-csa-styled/"
         }
       ],
       "iocs": [
         {
-          "value": "Halo Service Solutions HaloPSA asset exposure inventory",
+          "value": "Unauthenticated POST requests to /api/Tickets setting _isimport and _importtype=slack with nested extra_actions or sqllookup fields",
+          "type": "Domain",
+          "provenance": "Confirmed",
+          "note": "Exploit vector described by VulnCheck CNA and CISA KEV advisory for CVE-2026-160777",
+          "sourceUrl": "https://www.cve.org/CVERecord?id=CVE-2026-160777"
+        },
+        {
+          "value": "Anonymous requests targeting /api/kbarticle/vote endpoint",
+          "type": "Domain",
+          "provenance": "Confirmed",
+          "note": "Companion vulnerability CVE-2026-160778 fixed in the same Halo 2.250.115 / 2.264.9 releases",
+          "sourceUrl": "https://labs.cloudsecurityalliance.org/research/csa-research-note-halopsa-halo2shell-rce-20261229-csa-styled/"
+        },
+        {
+          "value": "Newly created Administrator API applications, unexpected admin password resets, or bulk ticket deletions",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "Primary post-exploitation indicators cited by CISA and VulnCheck CNA",
+          "sourceUrl": "https://thehackernews.com/2027/01/cisa-orders-federal-agencies-to-patch.html"
+        },
+        {
+          "value": "High-rate automated AOF / ARTEX-style scanning targeting HaloPSA endpoints and self-hosted MSP instances",
           "type": "Cloud",
           "provenance": "Hunting",
-          "note": "Recommended check: identify internet-facing or unpatched assets matching this KEV entry",
-          "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+          "note": "Halo reported widespread automated scanning using agentic offensive frameworks including ARTEX",
+          "sourceUrl": "https://thehackernews.com/2027/01/cisa-orders-federal-agencies-to-patch.html"
         }
       ],
       "steps": [
         {
-          "id": "cve2026160777-1",
-          "text": "Inventory all Halo Service Solutions HaloPSA instances and prioritize internet-facing or critical systems.",
+          "id": "hp1",
+          "text": "Preserve IIS/proxy logs, endpoint telemetry, and a full database backup before upgrading any self-hosted HaloPSA, HaloITSM, or HaloCRM server.",
           "guardrail": false
         },
         {
-          "id": "cve2026160777-2",
-          "text": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160777-3",
-          "text": "Review NVD and vendor advisories to verify CVSS score, affected builds, and confirm fixed release (CVE-2026-160777).",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160777-4",
-          "text": "Hunt logs and endpoint/network telemetry for pre-patch exploitation indicators targeting HaloPSA.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160777-5",
-          "text": "Require explicit human approval before SOAR host isolation, firewall blocking, IAM/key revocation, or workload termination.",
+          "id": "hp2",
+          "text": "Upgrade self-hosted stable instances to 2.250.115+ and beta instances to 2.264.9+; take unpatched internet-facing instances offline until patched and verified (require explicit human approval before isolating production MSP/service-desk hosts).",
           "guardrail": true
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-160619",
-      "title": "PaperCut MF — PaperCut MF Deserialization of Untrusted Data Vulnerability",
-      "vendor": "PaperCut / MF",
-      "type": "CVE",
-      "severity": "High",
-      "cvss": "KEV Active (verify NVD score)",
-      "kev": true,
-      "defaultStatus": "Open",
-      "disclosed": "KEV Added Dec 30, 2026",
-      "fixedIn": "Vendor patch (KEV due Jan 2, 2027)",
-      "cwe": "CWE-502",
-      "categories": [
-        "Initial Access — Known Exploited Vulnerability",
-        "Active Exploitation — CISA KEV Catalog"
-      ],
-      "summary": "PaperCut MF contains a deserialization of untrusted data vulnerability that can allow an attacker able to place a crafted file in a sensitive location to execute arbitrary code with Application Server privileges. Added to CISA KEV on Dec 30, 2026 with federal due date Jan 2, 2027.",
-      "caveat": "Auto-ingested from the official CISA KEV JSON feed. Verify CVSS score, affected/fixed versions, and vendor IOCs against primary advisories.",
-      "sources": [
-        {
-          "label": "CISA KEV Catalog — CVE-2026-160619 (Added Dec 30, 2026)",
-          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
         },
         {
-          "label": "NVD — CVE-2026-160619 Detail",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160619"
-        },
-        {
-          "label": "Vendor / Reference Advisory — CVE-2026-160619",
-          "url": "https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/"
-        }
-      ],
-      "iocs": [
-        {
-          "value": "PaperCut MF asset exposure inventory",
-          "type": "Cloud",
-          "provenance": "Hunting",
-          "note": "Recommended check: identify internet-facing or unpatched assets matching this KEV entry",
-          "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        }
-      ],
-      "steps": [
-        {
-          "id": "cve2026160619-1",
-          "text": "Inventory all PaperCut MF instances and prioritize internet-facing or critical systems.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160619-2",
-          "text": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160619-3",
-          "text": "Review NVD and vendor advisories to verify CVSS score, affected builds, and confirm fixed release (CVE-2026-160619).",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160619-4",
-          "text": "Hunt logs and endpoint/network telemetry for pre-patch exploitation indicators targeting MF.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160619-5",
-          "text": "Require explicit human approval before SOAR host isolation, firewall blocking, IAM/key revocation, or workload termination.",
+          "id": "hp3",
+          "text": "Audit Halo API applications, remove unused/overprivileged integrations, enforce SSO or phishing-resistant MFA for agents, and rotate potentially exposed secrets if compromise indicators are found (require human approval before revoking production API applications).",
           "guardrail": true
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-160618",
-      "title": "PaperCut NG/MF — PaperCut MF External Control of File Name or Path Vulnerability",
-      "vendor": "PaperCut / NG/MF",
-      "type": "CVE",
-      "severity": "High",
-      "cvss": "KEV Active (verify NVD score)",
-      "kev": true,
-      "defaultStatus": "Open",
-      "disclosed": "KEV Added Dec 30, 2026",
-      "fixedIn": "Vendor patch (KEV due Jan 13, 2027)",
-      "cwe": "CWE-73",
-      "categories": [
-        "Initial Access — Known Exploited Vulnerability",
-        "Active Exploitation — CISA KEV Catalog"
-      ],
-      "summary": "PaperCut MF contains an external control of file name or path vulnerability that can allow a privileged attacker to write attacker-controlled content to locations writable by the Application Server account. Added to CISA KEV on Dec 30, 2026 with federal due date Jan 13, 2027.",
-      "caveat": "Auto-ingested from the official CISA KEV JSON feed. Verify CVSS score, affected/fixed versions, and vendor IOCs against primary advisories.",
-      "sources": [
-        {
-          "label": "CISA KEV Catalog — CVE-2026-160618 (Added Dec 30, 2026)",
-          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
         },
         {
-          "label": "NVD — CVE-2026-160618 Detail",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160618"
-        },
-        {
-          "label": "Vendor / Reference Advisory — CVE-2026-160618",
-          "url": "https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/"
-        }
-      ],
-      "iocs": [
-        {
-          "value": "PaperCut NG/MF asset exposure inventory",
-          "type": "Cloud",
-          "provenance": "Hunting",
-          "note": "Recommended check: identify internet-facing or unpatched assets matching this KEV entry",
-          "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        }
-      ],
-      "steps": [
-        {
-          "id": "cve2026160618-1",
-          "text": "Inventory all PaperCut NG/MF instances and prioritize internet-facing or critical systems.",
+          "id": "hp4",
+          "text": "Harden the Halo SQL Server login by removing sysadmin privileges and ensuring xp_cmdshell is disabled; review IIS/WAF logs for _isimport / _importtype=slack and /api/kbarticle/vote probes.",
           "guardrail": false
         },
         {
-          "id": "cve2026160618-2",
-          "text": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+          "id": "hp5",
+          "text": "If you rely on an MSP running self-hosted Halo, verify their hosted-vs-self-hosted status, installed build, and completion of Halo's Dec 28 compromise checks.",
           "guardrail": false
-        },
-        {
-          "id": "cve2026160618-3",
-          "text": "Review NVD and vendor advisories to verify CVSS score, affected builds, and confirm fixed release (CVE-2026-160618).",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160618-4",
-          "text": "Hunt logs and endpoint/network telemetry for pre-patch exploitation indicators targeting NG/MF.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160618-5",
-          "text": "Require explicit human approval before SOAR host isolation, firewall blocking, IAM/key revocation, or workload termination.",
-          "guardrail": true
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-160616",
-      "title": "PaperCut PaperCut NG/MF — PaperCut NG/MF Insufficient Granularity of Access Control Vulnerability",
-      "vendor": "PaperCut / PaperCut NG/MF",
-      "type": "CVE",
-      "severity": "High",
-      "cvss": "KEV Active (verify NVD score)",
-      "kev": true,
-      "defaultStatus": "Open",
-      "disclosed": "KEV Added Dec 30, 2026",
-      "fixedIn": "Vendor patch (KEV due Jan 13, 2027)",
-      "cwe": "CWE-1220",
-      "categories": [
-        "Initial Access — Known Exploited Vulnerability",
-        "Active Exploitation — CISA KEV Catalog"
-      ],
-      "summary": "PaperCut NG/MF contains an insufficient granularity of access control vulnerability in an external API that allows an authenticated nonprivileged attacker to modify restricted configuration and security settings. Added to CISA KEV on Dec 30, 2026 with federal due date Jan 13, 2027.",
-      "caveat": "Auto-ingested from the official CISA KEV JSON feed. Verify CVSS score, affected/fixed versions, and vendor IOCs against primary advisories.",
-      "sources": [
-        {
-          "label": "CISA KEV Catalog — CVE-2026-160616 (Added Dec 30, 2026)",
-          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        },
-        {
-          "label": "NVD — CVE-2026-160616 Detail",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160616"
-        },
-        {
-          "label": "Vendor / Reference Advisory — CVE-2026-160616",
-          "url": "https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/"
-        }
-      ],
-      "iocs": [
-        {
-          "value": "PaperCut PaperCut NG/MF asset exposure inventory",
-          "type": "Cloud",
-          "provenance": "Hunting",
-          "note": "Recommended check: identify internet-facing or unpatched assets matching this KEV entry",
-          "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        }
-      ],
-      "steps": [
-        {
-          "id": "cve2026160616-1",
-          "text": "Inventory all PaperCut PaperCut NG/MF instances and prioritize internet-facing or critical systems.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160616-2",
-          "text": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160616-3",
-          "text": "Review NVD and vendor advisories to verify CVSS score, affected builds, and confirm fixed release (CVE-2026-160616).",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160616-4",
-          "text": "Hunt logs and endpoint/network telemetry for pre-patch exploitation indicators targeting PaperCut NG/MF.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026160616-5",
-          "text": "Require explicit human approval before SOAR host isolation, firewall blocking, IAM/key revocation, or workload termination.",
-          "guardrail": true
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-107105",
-      "title": "Trellix Trellix HX Console — Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability",
-      "vendor": "Trellix / Trellix HX Console",
-      "type": "CVE",
-      "severity": "High",
-      "cvss": "KEV Active (verify NVD score)",
-      "kev": true,
-      "defaultStatus": "Open",
-      "disclosed": "KEV Added Dec 30, 2026",
-      "fixedIn": "Vendor patch (KEV due Jan 2, 2027)",
-      "cwe": "CWE-288",
-      "categories": [
-        "Initial Access — Known Exploited Vulnerability",
-        "Active Exploitation — CISA KEV Catalog"
-      ],
-      "summary": "Trellix HX Console contains an authentication bypass using an alternate path or channel vulnerability. An unauthenticated remote attacker with network access to an affected HX Console may send specially crafted data to bypass application authorization controls and upload arbitrary files to the security-content update directory. This vulnerability can be chained with CVE-2026-107101 and CVE-2026-13403. Added to CISA KEV on Dec 30, 2026 with federal due date Jan 2, 2027.",
-      "caveat": "Auto-ingested from the official CISA KEV JSON feed. Verify CVSS score, affected/fixed versions, and vendor IOCs against primary advisories.",
-      "sources": [
-        {
-          "label": "CISA KEV Catalog — CVE-2026-107105 (Added Dec 30, 2026)",
-          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        },
-        {
-          "label": "NVD — CVE-2026-107105 Detail",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107105"
-        },
-        {
-          "label": "Vendor / Reference Advisory — CVE-2026-107105",
-          "url": "https://www.trellix.com/trust/information-security/security-advisory/"
-        }
-      ],
-      "iocs": [
-        {
-          "value": "Trellix Trellix HX Console asset exposure inventory",
-          "type": "Cloud",
-          "provenance": "Hunting",
-          "note": "Recommended check: identify internet-facing or unpatched assets matching this KEV entry",
-          "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        }
-      ],
-      "steps": [
-        {
-          "id": "cve2026107105-1",
-          "text": "Inventory all Trellix Trellix HX Console instances and prioritize internet-facing or critical systems.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107105-2",
-          "text": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107105-3",
-          "text": "Review NVD and vendor advisories to verify CVSS score, affected builds, and confirm fixed release (CVE-2026-107105).",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107105-4",
-          "text": "Hunt logs and endpoint/network telemetry for pre-patch exploitation indicators targeting Trellix HX Console.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107105-5",
-          "text": "Require explicit human approval before SOAR host isolation, firewall blocking, IAM/key revocation, or workload termination.",
-          "guardrail": true
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-107101",
-      "title": "Trellix Trellix HX Console — Trellix HX Console Authentication Bypass by Spoofing Vulnerability",
-      "vendor": "Trellix / Trellix HX Console",
-      "type": "CVE",
-      "severity": "High",
-      "cvss": "KEV Active (verify NVD score)",
-      "kev": true,
-      "defaultStatus": "Open",
-      "disclosed": "KEV Added Dec 30, 2026",
-      "fixedIn": "Vendor patch (KEV due Jan 2, 2027)",
-      "cwe": "CWE-290",
-      "categories": [
-        "Initial Access — Known Exploited Vulnerability",
-        "Active Exploitation — CISA KEV Catalog"
-      ],
-      "summary": "Trellix HX Console contains an authentication bypass by spoofing vulnerability caused by improper Host header validation. An unauthenticated remote attacker can inject a crafted Host header to bypass authentication and gain access to protected information. This vulnerability can be chained with CVE-2026-107105 and CVE-2026-13403. Added to CISA KEV on Dec 30, 2026 with federal due date Jan 2, 2027.",
-      "caveat": "Auto-ingested from the official CISA KEV JSON feed. Verify CVSS score, affected/fixed versions, and vendor IOCs against primary advisories.",
-      "sources": [
-        {
-          "label": "CISA KEV Catalog — CVE-2026-107101 (Added Dec 30, 2026)",
-          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        },
-        {
-          "label": "NVD — CVE-2026-107101 Detail",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107101"
-        },
-        {
-          "label": "Vendor / Reference Advisory — CVE-2026-107101",
-          "url": "https://www.trellix.com/trust/security-update-for-trellix-hx-appliances/"
-        }
-      ],
-      "iocs": [
-        {
-          "value": "Trellix Trellix HX Console asset exposure inventory",
-          "type": "Cloud",
-          "provenance": "Hunting",
-          "note": "Recommended check: identify internet-facing or unpatched assets matching this KEV entry",
-          "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-        }
-      ],
-      "steps": [
-        {
-          "id": "cve2026107101-1",
-          "text": "Inventory all Trellix Trellix HX Console instances and prioritize internet-facing or critical systems.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107101-2",
-          "text": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107101-3",
-          "text": "Review NVD and vendor advisories to verify CVSS score, affected builds, and confirm fixed release (CVE-2026-107101).",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107101-4",
-          "text": "Hunt logs and endpoint/network telemetry for pre-patch exploitation indicators targeting Trellix HX Console.",
-          "guardrail": false
-        },
-        {
-          "id": "cve2026107101-5",
-          "text": "Require explicit human approval before SOAR host isolation, firewall blocking, IAM/key revocation, or workload termination.",
-          "guardrail": true
         }
       ]
     },
