@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "updatedAt": "2027-01-02T09:00:33Z",
+  "updatedAt": "2027-01-02T10:53:08Z",
   "refreshIntervalMinutes": 120,
   "itemCount": 40,
   "sources": [
@@ -225,7 +225,7 @@
       "url": "https://www.bleepingcomputer.com/news/security/apache-software-foundation-discloses-breach-resets-credentials/",
       "source": "BleepingComputer",
       "published": "2026-12-30T13:58:29Z",
-      "summary": "The Apache Software Foundation (ASF) disclosed a security breach after attackers gained access to internal systems and backups in an early December incident. [...]"
+      "summary": "The Apache Software Foundation (ASF) disclosed a security breach after attackers gained access to internal systems and backups in early December. [...]"
     },
     {
       "title": "Webinar: Why protecting passwords is no longer enough",
