@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "snapshotDate": "2027-01-01",
   "snapshotLabel": "Jan 1, 2027",
-  "sourceNotes": "Site started Dec 30, 2026 — built to track AI-assisted vulnerability detection and attacks. Curated OSINT snapshot updated Jan 1, 2027 with Lithuania E-Government Gateway breach, Plaud AI cloud breach, CISA's Dec 31 KEV addition CVE-2026-160777 (HaloPSA Halo2Shell), Dec 31 Datadog Partner Network breach rotation check, Virginia EO 27 state cyber emergency advisory, CISA's Dec 30 8-CVE KEV batch, and StopARTEX intelligence, plus automated CISA KEV and RSS news updates via GitHub Actions. Confirmed advisory IOCs are separated from hunting indicators.",
+  "sourceNotes": "Site started Dec 30, 2026 — built to track AI-assisted vulnerability detection and attacks. Curated OSINT snapshot updated Jan 1, 2027 (PM) with uncontained Foxit multi-service breach expansion, ThingsBoard U.S. Cloud secrets/encryption-key breach, Lithuania E-Government Gateway breach, Plaud AI cloud breach, CISA KEV additions (HaloPSA Halo2Shell, Trellix HX, PaperCut, VMware vCenter), Datadog Partner Network breach, Virginia EO 27, StopARTEX intel, and 14 detections.ai public references.",
   "kevContext": {
     "cisaKev2026MidDec": 366,
     "cisaKevSource": "https://blogs.cisco.com/security/the-exploitation-gap-is-widening"
@@ -53,6 +53,166 @@
     }
   ],
   "items": [
+    {
+      "id": "FOXIT-ENTRA-2026",
+      "title": "Foxit Breach Expansion — Admin Console, eSign, Account & Internal Systems (Uncontained)",
+      "vendor": "Foxit (Admin Console / eSign / Account / Entra ID, Okta, Google)",
+      "type": "Advisory",
+      "severity": "Critical",
+      "cvss": "Active Multi-Service Breach (No CVE)",
+      "kev": false,
+      "defaultStatus": "Open",
+      "disclosed": "Dec 31, 2026 (Expanded Jan 1, 2027 7:14 PM EST)",
+      "fixedIn": "Emergency hotfix Dec 30 — incident NOT yet fully contained; manual credential revocation required",
+      "cwe": "Cross-Tenant Authorization Flaw / OAuth Client-Credential Abuse",
+      "categories": [
+        "Initial Access — Cross-Tenant Auth Flaw & Stolen IdP Secrets",
+        "Expansion — Foxit eSign (920 accts), Foxit Account & Internal Systems",
+        "Cloud Identity — Two-Pass Graph → Key Vault / ARM / Exchange Sweep"
+      ],
+      "summary": "Uncontained multi-service breach updated Jan 1, 2027 at 7:14 PM EST. Beyond Foxit Admin Console (~11,000 orgs' sign-on configs potentially accessed; 4,500–5,000 orgs' IdP credentials potentially exposed; 114+ reporting actual/attempted misuse), Foxit confirmed unauthorized activity in Foxit eSign (920 accounts, ~889 trial, 52 unauthorized test-account doc downloads with no customer data), Foxit Account (emails and sign-in tokens), and internal systems (employee info and auth credentials). Earliest recon traces to Nov 24, 2026 — beyond Entra ID's 7-day Free / 30-day P1/P2 sign-in log retention. Dec 30 hotfix does NOT revoke already-exposed secrets. On Dec 31 (07:18–07:34 UTC), IP 149.88.98[.]71 (Windscribe VPN / AS212238) ran a scripted sweep using python-requests/2.34.2: first Microsoft Graph token tests, then ARM, Key Vault, Storage, Cognitive Services, ML, and Exchange Online.",
+      "caveat": "No CVE has been assigned to the cross-tenant authorization flaw. Foxit states it found NO evidence linking this breach to CVE-2026-149298, CVE-2026-149300, CVE-2026-109618, or CVE-2026-109619. Investigation remains active and uncontained; do not limit hunting solely to 149.88.98[.]71.",
+      "sources": [
+        {
+          "label": "Business Wire — Foxit Update: Additional Affected Services (Jan 1, 2027 7:14 PM EST)",
+          "url": "https://www.businesswire.com/news/home/20270101193880/en/Foxit-Provides-Update-on-Cybersecurity-Incident-Investigation-Identifies-Additional-Affected-Services"
+        },
+        {
+          "label": "The Hacker News — Foxit Admin Console Breach & Entra Secret Revocation (Jan 1, 2027)",
+          "url": "https://thehackernews.com/2027/01/foxit-confirms-admin-console-breach.html"
+        },
+        {
+          "label": "CSA Research Note — Vendor-Held Entra Secrets Used Across Tenants (Jan 1, 2027)",
+          "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-foxit-admin-console-cross-tenant-entra-sec/"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "149.88.98[.]71",
+          "type": "IP",
+          "provenance": "Confirmed",
+          "note": "Windscribe VPN exit on Datacamp (AS212238) named by Foxit & Huntress for Dec 31 07:18–07:34 UTC sweep",
+          "sourceUrl": "https://www.businesswire.com/news/home/20270101193880/en/Foxit-Provides-Update-on-Cybersecurity-Incident-Investigation-Identifies-Additional-Affected-Services"
+        },
+        {
+          "value": "python-requests/2.34.2",
+          "type": "Process",
+          "provenance": "Confirmed",
+          "note": "Scripted User-Agent observed by Huntress in two-pass OAuth client-credentials sweep across Entra tenants",
+          "sourceUrl": "https://labs.cloudsecurityalliance.org/research/csa-research-note-foxit-admin-console-cross-tenant-entra-sec/"
+        },
+        {
+          "value": "Service principal OAuth client-credentials sign-ins targeting Graph, ARM, Key Vault, Storage, Cognitive Services, ML, or Exchange Online",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "Review Entra ID logs back to Nov 24, 2026 (note: exceeds 7-day Free / 30-day P1/P2 default retention)",
+          "sourceUrl": "https://labs.cloudsecurityalliance.org/research/csa-research-note-foxit-admin-console-cross-tenant-entra-sec/"
+        },
+        {
+          "value": "Unexpected Foxit eSign document downloads or API-key usage across legacy eSign Genie / eSign integrations",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "Password resets do not revoke exposed API keys or pre-issued Foxit Account sign-in tokens",
+          "sourceUrl": "https://www.businesswire.com/news/home/20270101193880/en/Foxit-Provides-Update-on-Cybersecurity-Incident-Investigation-Identifies-Additional-Affected-Services"
+        }
+      ],
+      "steps": [
+        {
+          "id": "fx1",
+          "text": "Export and preserve Entra ID, Okta, Google, and Foxit audit/sign-in logs immediately before retention expires (check back to Nov 24, 2026 if archived in SIEM) and hunt beyond 149.88.98[.]71.",
+          "guardrail": false
+        },
+        {
+          "id": "fx2",
+          "text": "Delete all Foxit directory-sync client secrets (including older/replacement secrets) in Entra ID, revoke exposed Google/Okta integration credentials, and pause directory sync until Foxit confirms safety — require explicit human approval before revoking production secrets or disabling SSO/sync.",
+          "guardrail": true
+        },
+        {
+          "id": "fx3",
+          "text": "Review SAML SSO configurations separately (deleting sync secrets does not disable SAML) and audit granted app permissions for Azure roles, mail access, or write scopes.",
+          "guardrail": false
+        },
+        {
+          "id": "fx4",
+          "text": "Change Foxit Account, Foxit eSign, and legacy eSign Genie passwords to unique values with MFA enabled (note: password changes alone may not invalidate stolen sign-in tokens).",
+          "guardrail": false
+        },
+        {
+          "id": "fx5",
+          "text": "Revoke and replace Foxit eSign API keys and access tokens after human approval; inspect eSign logs for unauthorized document downloads or API abuse.",
+          "guardrail": true
+        }
+      ]
+    },
+    {
+      "id": "THINGSBOARD-CLOUD-2026",
+      "title": "ThingsBoard U.S. Cloud Breach — Secrets Storage, Keys & AI Logs Stolen",
+      "vendor": "ThingsBoard Cloud (U.S. Region — thingsboard.cloud)",
+      "type": "Advisory",
+      "severity": "Critical",
+      "cvss": "Cloud Secrets Breach (No CVE)",
+      "kev": false,
+      "defaultStatus": "Open",
+      "disclosed": "Jan 1, 2027 (Intrusion Dec 31, 2026 17:00–19:18 UTC)",
+      "fixedIn": "Access blocked & internal keys rotated; next update due by Jan 10, 2027",
+      "cwe": "Cloud Secrets & Encryption-Key Compromise (Suspected AI-Assisted)",
+      "categories": [
+        "Credential Access — Secrets Storage + Encryption Keys Stolen",
+        "IoT / OT Risk — Device Credentials & Token Impersonation",
+        "AI Risk — AI Assistant Logs Exposed & Rapid Automated Commands"
+      ],
+      "summary": "On Dec 31, 2026 (~17:00–19:18 UTC), an attacker breached ThingsBoard's U.S. cloud region (thingsboard.cloud) and stole customer Secrets Storage records together with the encryption keys protecting them, some device credentials, and AI assistant conversations/service logs. Database access exposed customer names, emails, bcrypt password hashes, 2FA settings, API keys, and device data (extent of read still under investigation). ThingsBoard observed thousands of rapid commands/requests within hours and suspects AI-assisted automation. EU Cloud (eu.thingsboard.cloud) saw only internal monitoring access with no EU customer data stolen, and self-managed installations are unaffected.",
+      "caveat": "ThingsBoard has not published technical IOCs, victim counts, or initial-entry details, and notes high command speed alone does not definitively confirm AI vs. conventional automation. Next investigation update due by Jan 10, 2027. Changing a ThingsBoard password alone does NOT revoke exposed GitHub, AWS, email, or SMS secrets stored inside Secrets Storage.",
+      "sources": [
+        {
+          "label": "TMC Insight — Cloud Breach Exposes ThingsBoard Customer Secrets and Keys (Jan 1, 2027)",
+          "url": "https://insight.tmcnet.com/insight/cloud-breach-exposes-thingsboard-customer-secrets-and-keys-977975"
+        }
+      ],
+      "iocs": [
+        {
+          "value": "Thousands of rapid API/command requests across U.S. ThingsBoard Cloud workspaces (Dec 31, 2026 17:00–19:18 UTC)",
+          "type": "Cloud",
+          "provenance": "Hunting",
+          "note": "No attacker IPs/hashes published — review ThingsBoard, AWS CloudTrail (all regions, 90-day window), and GitHub audit logs",
+          "sourceUrl": "https://insight.tmcnet.com/insight/cloud-breach-exposes-thingsboard-customer-secrets-and-keys-977975"
+        },
+        {
+          "value": "Unrecognized MQTT/device telemetry or authentication using existing device access tokens",
+          "type": "Identity",
+          "provenance": "Hunting",
+          "note": "Exposed token-based device credentials allow spoofing sensor readings without a separate password",
+          "sourceUrl": "https://insight.tmcnet.com/insight/cloud-breach-exposes-thingsboard-customer-secrets-and-keys-977975"
+        }
+      ],
+      "steps": [
+        {
+          "id": "tb1",
+          "text": "Inventory all external credentials stored in ThingsBoard U.S. Cloud Secrets Storage, Git/GitHub connections, rule chains, email/SMS settings, and AI model configs — treat them as compromised because encryption keys were also stolen.",
+          "guardrail": false
+        },
+        {
+          "id": "tb2",
+          "text": "Generate replacement credentials at each issuing provider (GitHub, AWS, cloud, SMS/email) and revoke old keys after updating dependent workloads — require explicit human approval before rotating live production or IoT fleet credentials.",
+          "guardrail": true
+        },
+        {
+          "id": "tb3",
+          "text": "Audit Secrets Storage access, AWS CloudTrail (all regions), GitHub audit logs, and external provider logs back to Dec 31, 2026 for unauthorized credential reuse.",
+          "guardrail": false
+        },
+        {
+          "id": "tb4",
+          "text": "Review ThingsBoard AI assistant conversations and service logs for pasted passwords, API keys, or sensitive architectural secrets, and rotate anything exposed.",
+          "guardrail": false
+        },
+        {
+          "id": "tb5",
+          "text": "Change U.S. ThingsBoard account passwords, replace platform API keys, reconfigure TOTP/2FA and backup codes, and prioritize replacing device access tokens on critical IoT/OT equipment.",
+          "guardrail": true
+        }
+      ]
+    },
     {
       "id": "LT-EGOV-AI-2026",
       "title": "Lithuania E-Government Gateway Breach — Suspected AI-Assisted Attack (Dec 31, 2026)",

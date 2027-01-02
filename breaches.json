@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "1.0",
+  "updatedAt": "2027-01-02T00:52:00Z",
+  "refreshIntervalMinutes": 5,
+  "itemCount": 10,
+  "note": "Verified public breaches by actual incident/disclosure year (2026 vs 2027). Defaults to All on Jan 1, 2027 so recent late-2026 breaches stay visible without mislabeling their year.",
+  "items": [
+    {
+      "id": "BR-2026-THINGSBOARD",
+      "year": 2026,
+      "date": "2026-12-31",
+      "organization": "ThingsBoard Cloud (U.S. Region)",
+      "sector": "IoT / Industrial Cloud Platform",
+      "recordsImpacted": "Undisclosed U.S. tenants (Secrets Storage + encryption keys + device creds + AI logs)",
+      "summary": "Dec 31 intrusion (17:00–19:18 UTC, disclosed Jan 1, 2027) stole Secrets Storage records along with the encryption keys protecting them, device credentials, and AI assistant logs. Thousands of rapid commands led ThingsBoard to suspect AI-assisted automation. EU Cloud and self-hosted unaffected.",
+      "aiRelated": true,
+      "status": "Contained — Rotate external & IoT creds (update due Jan 10)",
+      "sourceUrl": "https://insight.tmcnet.com/insight/cloud-breach-exposes-thingsboard-customer-secrets-and-keys-977975"
+    },
+    {
+      "id": "BR-2026-LT-EGOV",
+      "year": 2026,
+      "date": "2026-12-31",
+      "organization": "Lithuania E-Government Gateway (VIISP / VSSA)",
+      "sector": "Government / National Identity",
+      "recordsImpacted": "2.9M user accounts (individuals & legal entities)",
+      "summary": "Attackers pivoted from the Lithuanian Geological Survey into VIISP via inter-agency trust channels and extracted names, DOBs, national IDs, and entity codes (plus optional bank/phone/email fields) in at most 30 minutes. Investigators suspect automated AI tools drove the attack speed.",
+      "aiRelated": true,
+      "status": "Contained — National Security Commission convened",
+      "sourceUrl": "https://cybernews.com/security/lithuania-e-government-hack-security-meeting/"
+    },
+    {
+      "id": "BR-2026-FOXIT",
+      "year": 2026,
+      "date": "2026-12-31",
+      "organization": "Foxit (Admin Console / Entra ID Integration)",
+      "sector": "Enterprise SaaS / Document Software",
+      "recordsImpacted": "~11,000 orgs sign-on configs; 4,500–5,000 IdP creds; 920 eSign accts; 114+ misuse reports",
+      "summary": "Initial Dec 31 disclosure expanded Jan 1, 2027 (7:14 PM EST): still NOT fully contained. Unauthorized activity hit Foxit Admin Console, Foxit eSign (920 accts, ~889 trial, 52 test-account doc downloads), Foxit Account (sign-in tokens), and internal systems. Recon traced to Nov 24, 2026; Dec 31 sweep from 149.88.98[.]71 (python-requests/2.34.2) hit Graph/Key Vault/ARM/Exchange Online.",
+      "aiRelated": false,
+      "status": "UNCONTAINED (Jan 1, 2027 update) — Revoke IdP & eSign keys",
+      "sourceUrl": "https://www.businesswire.com/news/home/20270101193880/en/Foxit-Provides-Update-on-Cybersecurity-Incident-Investigation-Identifies-Additional-Affected-Services"
+    },
+    {
+      "id": "BR-2026-DATADOG",
+      "year": 2026,
+      "date": "2026-12-31",
+      "organization": "Datadog (Partner Network)",
+      "sector": "Cloud Observability / Security SaaS",
+      "recordsImpacted": "Small number of partners (undisclosed count)",
+      "summary": "Leaked employee credentials enabled use of a stored application key to access partner API keys, org settings, and contact emails/usernames. Datadog revoked access, blocked associated IPs, and found no evidence of account modifications.",
+      "aiRelated": false,
+      "status": "Remediated — Partner notices sent Dec 30",
+      "sourceUrl": "https://whtc.com/2026/12/31/hackers-breached-datadog-system-and-accessed-partner-data-the-information-reports/"
+    },
+    {
+      "id": "BR-2026-PLAUD",
+      "year": 2026,
+      "date": "2026-12-15",
+      "organization": "Plaud (AI Voice Recorders Cloud Storage)",
+      "sector": "Consumer & Enterprise AI Hardware / SaaS",
+      "recordsImpacted": "Subset of 3M+ users (exact count undisclosed)",
+      "summary": "Detected Dec 15, disclosed Dec 31: unauthorized access to AWS cloud storage exposed recordings, transcripts, and AI summaries. Intruder locked out; staged email notifications underway, though file-specific lists are not yet available in-app.",
+      "aiRelated": true,
+      "status": "Remediated — Staged user notifications",
+      "sourceUrl": "https://security.plaud.ai/notice"
+    },
+    {
+      "id": "BR-2026-VA-EO27",
+      "year": 2026,
+      "date": "2026-12-25",
+      "organization": "Virginia DSS & DWR (Brandt Information Services)",
+      "sector": "State Government / Social Services",
+      "recordsImpacted": "Undisclosed (CommonHelp, VACMS, Go Outdoors VA)",
+      "summary": "Dec 24–25 cyberattacks hit Virginia Dept. of Social Services and Dept. of Wildlife Resources' hosting vendor. Gov. Abigail Spanberger signed EO 27 on Dec 31 declaring a 45-day emergency, citing escalating AI-driven attacks (5th U.S. state in Dec 2026).",
+      "aiRelated": true,
+      "status": "Active Emergency Response (EO 27)",
+      "sourceUrl": "https://www.fox5dc.com/news/virginia-declares-state-of-emergency-escalating-cyberattacks"
+    },
+    {
+      "id": "BR-2026-ZOHO",
+      "year": 2026,
+      "date": "2026-12-30",
+      "organization": "Zoho Corporation",
+      "sector": "Enterprise SaaS / CRM & Billing",
+      "recordsImpacted": "Undisclosed customer & billing records",
+      "summary": "Attackers compromised two employee accounts and copied customer contact details, subscriptions, renewals, invoices, payments, and contract records. Zoho secured both accounts and warned customers against targeted payment-fraud lures.",
+      "aiRelated": false,
+      "status": "Contained — Customer notifications underway",
+      "sourceUrl": "https://www.bleepingcomputer.com/news/security/zoho-confirms-data-breach-after-hackers-compromise-employee-accounts/"
+    },
+    {
+      "id": "BR-2026-LOGZIO",
+      "year": 2026,
+      "date": "2026-12-20",
+      "organization": "Logz.io",
+      "sector": "Cloud Log Management / Observability",
+      "recordsImpacted": "Undisclosed customer log data (API/AI keys sought)",
+      "summary": "Attackers used stolen API tokens (Dec 20–21) to reach restricted networks and search customer logs primarily for cloud service-account keys, private keys, and AI credentials (Vertex AI, Gemini). All API/share tokens were revoked; resolved Dec 24.",
+      "aiRelated": true,
+      "status": "Resolved Dec 24 — Rotate secrets in logs",
+      "sourceUrl": "https://securityonline.info/logz-io-data-breach/"
+    },
+    {
+      "id": "BR-2026-ZEROTIER",
+      "year": 2026,
+      "date": "2026-12-18",
+      "organization": "ZeroTier (Legacy Central)",
+      "sector": "Virtual Networking / Overlay Infrastructure",
+      "recordsImpacted": "Undisclosed (internal network, DB, billing, possible repos)",
+      "summary": "Suspected zero-day in Legacy Central (Dec 18–22) exposed internal networks, databases, limited billing data, and potentially code repos. ZeroTier could not rule out hosted controller-key access and urged customers to recreate networks and reset MFA.",
+      "aiRelated": false,
+      "status": "Patched — Rebuild hosted networks",
+      "sourceUrl": "https://thehackernews.com/2026/12/zerotier-discloses-breach-linked-to.html"
+    },
+    {
+      "id": "BR-2026-ASF-SYNCOPE",
+      "year": 2026,
+      "date": "2026-12-22",
+      "organization": "Apache Software Foundation (Apache Syncope Demo)",
+      "sector": "Open-Source Infrastructure / IAM",
+      "recordsImpacted": "Internal ASF backups & credentials",
+      "summary": "Intruders exploited CVE-2026-149407 via a public Apache Syncope demo instance to access internal ASF backups and credentials. Remediation upgrades Syncope to 4.1.5 or 4.2.0, removes the ConnId CMD connector JAR, and rotates exposed credentials.",
+      "aiRelated": false,
+      "status": "Patched — Audit demo/test exposure",
+      "sourceUrl": "https://thehackernews.com/2026/12/apache-software-foundation-breached-via.html"
+    }
+  ]
+}
