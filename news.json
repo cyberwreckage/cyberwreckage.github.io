@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "updatedAt": "2027-01-02T01:26:19Z",
+  "updatedAt": "2027-01-02T03:04:55Z",
   "refreshIntervalMinutes": 120,
   "itemCount": 40,
   "sources": [
@@ -45,6 +45,13 @@
     }
   ],
   "items": [
+    {
+      "title": "New d0wnp0ur Exploit Kit Targets iOS 27 Users Through Hacked Websites Without User Interaction",
+      "url": "https://thehackernews.com/2027/01/new-d0wnp0ur-exploit-kit-targets-ios-27.html",
+      "source": "The Hacker News",
+      "published": "2027-01-02T01:52:58Z",
+      "summary": "The first known exploit chain targeting iOS 27 has emerged and threat actors are actively using it to infect targets via Apple's Safari web browser, according to new findings from iVerify and Report URI. The exploit code has been codenamed d0wnp0ur, a referen…"
+    },
     {
       "title": "New iOS exploit kit \"d0wnp0ur\" targets iPhones to steal session cookies",
       "url": "https://www.bleepingcomputer.com/news/security/new-ios-exploit-kit-d0wnp0ur-targets-iphones-to-steal-session-cookies/",
@@ -170,13 +177,6 @@
       "source": "The Hacker News",
       "published": "2026-12-31T08:48:35Z",
       "summary": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Wednesday added eight security flaws impacting Trellix HX Console, Broadcom VMware vCenter, and PaperCut NG and MF to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of act…"
-    },
-    {
-      "title": "Google Rolls Out Post-Quantum TLS Protection for Supported Android 12 and Newer Devices",
-      "url": "https://thehackernews.com/2026/12/google-rolls-out-post-quantum-tls.html",
-      "source": "The Hacker News",
-      "published": "2026-12-31T08:34:19Z",
-      "summary": "Google has announced that it's upgrading Android's network stack to be quantum-resistant to combat the threat posed by the advent of a future quantum computer. To that end, the tech giant said it's rolling out hybrid post-quantum key exchange X25519MLKEM768…"
     },
     {
       "title": "New Vim flaw allows Linux, macOS command execution when opening files",
